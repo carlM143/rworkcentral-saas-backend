@@ -1,0 +1,223 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Employee;
+use App\Models\TimeLog;
+use App\Models\WorkSchedule;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use Illuminate\Database\Seeder;
+
+class DummyTimeLogSeeder extends Seeder
+{
+    private const START_DATE = '2026-11-01';
+    private const END_DATE = '2026-12-04';
+
+    private const SAMPLE_REMARKS = 'Sample attendance for payroll testing.';
+    private const NO_WORK_DATES = [
+        '2026-11-02',
+        '2026-11-30',
+    ];
+
+    private const UNDERTIME_DATE = '2026-11-10';
+    private const UNDERTIME_MINUTES = 90;
+
+    private const MISSING_TIME_OUT_DATE = '2026-11-10';
+
+    private const BREAK_START = '12:00';
+    private const BREAK_END = '13:00';
+
+    public function run(): void
+    {
+        if (app()->isProduction()) {
+            $this->command?->error('DummyTimeLogSeeder is for local testing only. Not run on production.');
+            return;
+        }
+
+        $employees = Employee::query()
+            ->where('status', true)
+            ->with('latestEmployment.workSchedule.days')
+            ->orderBy('id')
+            ->get();
+
+        if ($employees->isEmpty()) {
+            $this->command?->warn('No active employees found. Run EmployeeSeeder first.');
+            return;
+        }
+
+        $defaultSchedule = WorkSchedule::with('days')
+            ->where('schedule_code', 'WS-001')
+            ->first();
+
+        $dates = collect(CarbonPeriod::create(self::START_DATE, '1 day', self::END_DATE))->values();
+
+        // Remove seeded logs left on no-work dates from an earlier run
+        $removed = TimeLog::query()
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->whereIn('work_date', self::NO_WORK_DATES)
+            ->where('remarks', self::SAMPLE_REMARKS)
+            ->delete();
+
+        $created = 0;
+        $updated = 0;
+        $kept = 0;
+
+        foreach ($employees as $employeeIndex => $employee) {
+            $schedule = $employee->latestEmployment?->workSchedule;
+
+            if (!$schedule || $schedule->days->isEmpty()) {
+                $schedule = $defaultSchedule;
+            }
+
+            if (!$schedule || $schedule->days->isEmpty()) {
+                $this->command?->warn("Skipped {$employee->firstname} {$employee->lastname}: no work schedule days found.");
+                continue;
+            }
+
+            $days = $schedule->days->keyBy('day_of_week');
+            $grace = (int) ($schedule->grace_period ?? 0);
+
+            foreach ($dates as $dayIndex => $date) {
+                if (in_array($date->toDateString(), self::NO_WORK_DATES, true)) {
+                    continue;
+                }
+
+                $day = $days->get($date->format('l'));
+
+                if (!$day || !$day->is_working_day || !$day->time_in || !$day->time_out) {
+                    continue;
+                }
+
+                $log = $this->buildLog(
+                    $date->toDateString(),
+                    substr($day->time_in, 0, 5),
+                    substr($day->time_out, 0, 5),
+                    $grace,
+                    match (true) {
+                        $employeeIndex === 0 && $date->toDateString() === self::UNDERTIME_DATE => 'undertime',
+                        $employeeIndex === 1 && $date->toDateString() === self::MISSING_TIME_OUT_DATE => 'missing_time_out',
+                        default => $this->scenario($employeeIndex, $dayIndex),
+                    },
+                    $employeeIndex + $dayIndex
+                );
+
+                $existing = TimeLog::query()
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('work_date', $date->toDateString())
+                    ->first();
+
+                // A real log (from the biometrics, the portal or a correction) stays as it is.
+                if ($existing && $existing->remarks !== self::SAMPLE_REMARKS) {
+                    $kept++;
+                    continue;
+                }
+
+                $record = TimeLog::updateOrCreate(
+                    [
+                        'employee_id' => $employee->id,
+                        'work_date' => $date->toDateString(),
+                    ],
+                    [
+                        ...$log,
+                        'work_schedule_id' => $schedule->id,
+                        'grace_period_minutes' => $grace,
+                        'overtime_minutes' => 0,
+                        'source' => 'manual',
+                        'remarks' => self::SAMPLE_REMARKS,
+                    ]
+                );
+
+                $record->wasRecentlyCreated ? $created++ : $updated++;
+            }
+        }
+
+        $range = self::START_DATE . ' to ' . self::END_DATE;
+        $skipped = implode(', ', self::NO_WORK_DATES);
+
+        $this->command?->info(
+            "Time logs seeded ({$range}, no logs on {$skipped}): {$created} created, {$updated} updated, {$removed} removed, {$kept} real log(s) kept."
+        );
+    }
+
+    private function scenario(int $employeeIndex, int $dayIndex): string
+    {
+        return match (($employeeIndex * 7 + $dayIndex * 3) % 20) {
+            0, 6, 11 => 'late',
+            17 => 'within_grace',
+            default => 'complete',
+        };
+    }
+
+    private function buildLog(
+        string $date,
+        string $scheduledIn,
+        string $scheduledOut,
+        int $grace,
+        string $scenario,
+        int $seed
+    ): array {
+        $in = Carbon::parse("{$date} {$scheduledIn}");
+        $out = Carbon::parse("{$date} {$scheduledOut}");
+
+        $actualIn = match ($scenario) {
+            'late' => $in->copy()->addMinutes(10 + ($seed % 4) * 5),
+            'within_grace' => $in->copy()->addMinutes(max(1, min($grace, 3))),
+            'undertime', 'missing_time_out' => $in->copy(),
+            default => $in->copy()->subMinutes($seed % 6),
+        };
+
+        // Time in only: no time out, no break, nothing worked, nothing to measure undertime against
+        if ($scenario === 'missing_time_out') {
+            return [
+                'time_in' => $actualIn->toDateTimeString(),
+                'time_out' => null,
+                'break_out' => null,
+                'break_in' => null,
+                'scheduled_time_in' => $in->toDateTimeString(),
+                'scheduled_time_out' => $out->toDateTimeString(),
+                'raw_late_minutes' => 0,
+                'chargeable_late_minutes' => 0,
+                'late_minutes' => 0,
+                'undertime_minutes' => 0,
+                'worked_minutes' => 0,
+                'status' => 'Incomplete',
+            ];
+        }
+
+        $actualOut = $scenario === 'undertime'
+            ? $out->copy()->subMinutes(self::UNDERTIME_MINUTES)
+            : $out->copy()->addMinutes($seed % 5);
+
+        // Minutes left before the scheduled time out (0 unless the employee left early)
+        $undertime = $actualOut->lt($out) ? (int) $actualOut->diffInMinutes($out) : 0;
+
+        $rawLate = max(0, (int) $in->diffInMinutes($actualIn, false));
+        $chargeableLate = $rawLate > $grace ? $rawLate : 0;
+
+        $breakStart = Carbon::parse("{$date} " . self::BREAK_START);
+        $breakEnd = Carbon::parse("{$date} " . self::BREAK_END);
+        $hasBreak = $actualIn->lt($breakStart) && $actualOut->gt($breakEnd);
+
+        $worked = max(0, (int) $actualIn->diffInMinutes($actualOut, true) - ($hasBreak ? 60 : 0));
+
+        return [
+            'time_in' => $actualIn->toDateTimeString(),
+            'time_out' => $actualOut->toDateTimeString(),
+            'break_out' => $hasBreak ? $breakStart->toDateTimeString() : null,
+            'break_in' => $hasBreak ? $breakEnd->toDateTimeString() : null,
+            'scheduled_time_in' => $in->toDateTimeString(),
+            'scheduled_time_out' => $out->toDateTimeString(),
+            'raw_late_minutes' => $rawLate,
+            'chargeable_late_minutes' => $chargeableLate,
+            'late_minutes' => $chargeableLate,
+            'undertime_minutes' => $undertime,
+            'worked_minutes' => $worked,
+            'status' => match (true) {
+                $chargeableLate > 0 => 'Late',
+                $undertime > 0 => 'Undertime',
+                default => 'Complete',
+            },
+        ];
+    }
+}

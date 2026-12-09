@@ -433,3 +433,19 @@ Route::get('oba-requests', [AdminObaRequestcontroller::class, 'index']);
 Route::get('oba-requests/{obaRequest}', [AdminObaRequestcontroller::class, 'show']);
 Route::patch('oba-requests/{obaRequest}/approve', [AdminObaRequestcontroller::class, 'approve']);
 Route::patch('oba-requests/{obaRequest}/reject', [AdminObaRequestcontroller::class, 'reject']);
+
+
+// ============================================
+// EVALUATIONS (HR sends a form to at least 3 evaluators)
+// ============================================
+
+Route::get('evaluation-requests/options', [EvaluationRequestController::class, 'options']);
+Route::get('evaluation-requests/evaluators/{evaluator}/download', [EvaluationRequestController::class, 'downloadSubmission']);
+Route::get('evaluation-requests', [EvaluationRequestController::class, 'index']);
+Route::post('evaluation-requests', [EvaluationRequestController::class, 'store']);
+Route::get('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'show']);
+Route::post('evaluation-requests/{evaluationRequest}/remind', [EvaluationRequestController::class, 'remind']);
+Route::patch('evaluation-requests/{evaluationRequest}/close', [EvaluationRequestController::class, 'close']);
+Route::patch('evaluation-requests/{evaluationRequest}/reopen', [EvaluationRequestController::class, 'reopen']);
+Route::delete('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'destroy']);
+

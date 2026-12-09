@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Admin\WithholdingTaxController;
 use App\Http\Controllers\Api\Admin\WithholdingTaxReportController;
 use App\Http\Controllers\Api\Admin\SystemSettingController;
 use App\Http\Controllers\Api\Admin\ApprovalWorkflowController;
+use App\Http\Controllers\Api\Admin\EvaluationRequestController;
 
 // ============================================
 // WORK FROM HOME: REQUESTS
@@ -285,4 +286,29 @@ Route::get('settings/approval-workflows', [ApprovalWorkflowController::class, 'i
 Route::get('settings/approval-workflows/{department}', [ApprovalWorkflowController::class, 'show'])
     ->middleware('privilege:settings,system.view');
 Route::put('settings/approval-workflows/{department}', [ApprovalWorkflowController::class, 'update'])
-    ->middleware('privilege:settings,system.edit');    
+    ->middleware('privilege:settings,system.edit');
+
+// ============================================
+// EVALUATIONS (HR sends a form to at least 3 evaluators)
+// Privileges: Evaluations › Send Evaluations
+// Static routes first (above /{evaluationRequest})
+// ============================================
+
+Route::get('evaluation-requests/options', [EvaluationRequestController::class, 'options'])
+    ->middleware('privilege:evaluation,evaluations.create');
+Route::get('evaluation-requests/evaluators/{evaluator}/download', [EvaluationRequestController::class, 'downloadSubmission'])
+    ->middleware('privilege:evaluation,evaluations.view');
+Route::get('evaluation-requests', [EvaluationRequestController::class, 'index'])
+    ->middleware('privilege:evaluation,evaluations.view');
+Route::post('evaluation-requests', [EvaluationRequestController::class, 'store'])
+    ->middleware('privilege:evaluation,evaluations.create');
+Route::get('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'show'])
+    ->middleware('privilege:evaluation,evaluations.view');
+Route::post('evaluation-requests/{evaluationRequest}/remind', [EvaluationRequestController::class, 'remind'])
+    ->middleware('privilege:evaluation,evaluations.edit');
+Route::patch('evaluation-requests/{evaluationRequest}/close', [EvaluationRequestController::class, 'close'])
+    ->middleware('privilege:evaluation,evaluations.edit');
+Route::patch('evaluation-requests/{evaluationRequest}/reopen', [EvaluationRequestController::class, 'reopen'])
+    ->middleware('privilege:evaluation,evaluations.edit');
+Route::delete('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'destroy'])
+    ->middleware('privilege:evaluation,evaluations.delete');

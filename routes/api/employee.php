@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\Employee\UndertimeRequestController;
 use App\Http\Controllers\Api\Employee\TimeLogCorrectionRequestController;
 use App\Http\Controllers\Api\Employee\ObaRequestcontroller;
 use App\Http\Controllers\Api\Employee\ObaDepartmentHeadController;
+use App\Http\Controllers\Api\Employee\EmployeeEvaluationController;
+
 
 use Illuminate\Support\Facades\Route;
 
@@ -87,3 +89,10 @@ Route::patch('oba-requests/{obaRequest}/dept-head/approve', [ObaDepartmentHeadCo
 Route::patch('oba-requests/{obaRequest}/dept-head/reject', [ObaDepartmentHeadController::class, 'reject']);
 Route::post('oba-requests/{obaRequest}/employees', [ObaRequestcontroller::class, 'addEmployees']);
 Route::delete('oba-requests/{obaRequest}/employees/{obaEmployee}', [ObaRequestcontroller::class, 'removeEmployee']);
+
+// Evaluations sent by HR to fill up
+Route::get('/evaluations', [EmployeeEvaluationController::class, 'index']);
+Route::get('/evaluations/{evaluator}/form', [EmployeeEvaluationController::class, 'form']);
+Route::post('/evaluations/{evaluator}/submit', [EmployeeEvaluationController::class, 'submit']);
+Route::get('/evaluations/{evaluator}/submission', [EmployeeEvaluationController::class, 'submission']);
+Route::get('/evaluations/reminders', [EmployeeEvaluationController::class, 'reminders']);

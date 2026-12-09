@@ -254,11 +254,13 @@ return [
             ],
         ],
 
-        'evaluation' => [
-            'label' => 'Evaluation Templates',
+                'evaluation' => [
+            'label' => 'Evaluations',
             'icon' => 'clipboard',
             'features' => [
                 'templates' => ['label' => 'Evaluation Templates', 'actions' => ['view', 'create', 'edit', 'delete']],
+                // Send Evaluations: create = send, edit = remind / close / reopen
+                'evaluations' => ['label' => 'Send Evaluations', 'actions' => ['view', 'create', 'edit', 'delete']],
             ],
         ],
 
