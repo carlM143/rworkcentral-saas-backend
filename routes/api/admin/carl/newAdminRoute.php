@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\Admin\WithholdingTaxReportController;
 use App\Http\Controllers\Api\Admin\SystemSettingController;
 use App\Http\Controllers\Api\Admin\ApprovalWorkflowController;
 use App\Http\Controllers\Api\Admin\EvaluationRequestController;
+use App\Http\Controllers\Api\Admin\GlobalSearchController;
 
 // ============================================
 // WORK FROM HOME: REQUESTS
@@ -312,3 +313,11 @@ Route::patch('evaluation-requests/{evaluationRequest}/reopen', [EvaluationReques
     ->middleware('privilege:evaluation,evaluations.edit');
 Route::delete('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'destroy'])
     ->middleware('privilege:evaluation,evaluations.delete');
+
+// ============================================
+// HEADER SEARCH (Ctrl + K): employees by name or ID
+// Pages are searched in the frontend from the sidebar menu.
+// ============================================
+
+Route::get('global-search/employees', [GlobalSearchController::class, 'employees'])
+    ->middleware('privilege:employees,directory.view');
