@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\LeaveCreditTransaction;
 use App\Models\LeavePolicy;
+use App\Services\LeaveCreditService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -195,7 +196,13 @@ class LeaveCreditTransactionController extends Controller
         ]);
     }
 
-    public function adjust(Request $request): JsonResponse
+    /**
+     * Adjust Credits (Leave Balances page): add or deduct credits for one
+     * employee and one paid leave policy, with a reason. Saved as an
+     * "adjustment" in the ledger for the current calendar-year cycle,
+     * the same cycle Leave Balances and leave requests use.
+     */
+    public function adjust(Request $request, LeaveCreditService $credits): JsonResponse
     {
         Gate::authorize('adjust-leave-credits');
 
@@ -207,19 +214,23 @@ class LeaveCreditTransactionController extends Controller
             'remarks' => 'required|string|min:5|max:1000',
         ]);
 
-        $transaction = DB::transaction(function () use ($request, $validated) {
-            $today = now()->toDateString();
+        $transaction = DB::transaction(function () use ($request, $validated, $credits) {
+            $today = now();
+            $year = (int) $today->year;
+            $cycleStart = "{$year}-01-01";
+            $cycleEnd = "{$year}-12-31";
 
             $employee = Employee::query()
                 ->lockForUpdate()
                 ->findOrFail($validated['employee_id']);
 
+            // Same rules as Leave Balances: no effective date means always in effect
             $policy = LeavePolicy::query()
                 ->whereKey($validated['leave_policy_id'])
                 ->where('status', 'approved')
                 ->where('is_eligible', true)
                 ->where('is_paid', true)
-                ->whereDate('effective_from', '<=', $today)
+                ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $today))
                 ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $today))
                 ->first();
 
@@ -229,47 +240,27 @@ class LeaveCreditTransactionController extends Controller
                 ]);
             }
 
-            $employmentTypeId = $employee->employments()
-                ->latest('id')
-                ->value('employment_type_id');
+            $employment = $credits->currentEmployment($employee);
 
-            if ((int) $employmentTypeId !== (int) $policy->employment_type_id) {
+            if (! $employment || (int) $employment->employment_type_id !== (int) $policy->employment_type_id) {
                 throw ValidationException::withMessages([
                     'leave_policy_id' => 'The leave policy does not match the employee current employment type.',
                 ]);
             }
 
-            $allocation = LeaveCreditTransaction::query()
-                ->where('employee_id', $employee->id)
-                ->where('leave_policy_id', $policy->id)
-                ->where('transaction_type', 'allocation')
-                ->whereDate('cycle_start', '<=', $today)
-                ->whereDate('cycle_end', '>=', $today)
-                ->latest('id')
-                ->first();
+            // First ledger entry of the year: record the annual entitlement first,
+            // so the balance becomes entitlement + adjustment (not the adjustment alone).
+            // Does nothing when the entitlement is already recorded.
+            $credits->syncAnnualCredits($employee, $policy, $year, (int) $request->user()->id);
 
-            if (! $allocation) {
-                throw ValidationException::withMessages([
-                    'leave_policy_id' => 'No allocated credits found for the current cycle. Allocate eligible credits first.',
-                ]);
-            }
+            $available = $credits->availableBalance($employee, $policy, $year);
 
-            $cycleStart = $allocation->cycle_start->format('Y-m-d');
-            $cycleEnd = $allocation->cycle_end->format('Y-m-d');
-
-            $available = LeaveCreditTransaction::query()
-                ->where('employee_id', $employee->id)
-                ->where('leave_policy_id', $policy->id)
-                ->whereDate('cycle_start', $cycleStart)
-                ->whereDate('cycle_end', $cycleEnd)
-                ->sum('days_delta');
-
-            $days = (float) $validated['days'];
+            $days = round((float) $validated['days'], 2);
             $delta = $validated['action'] === 'add' ? $days : -$days;
 
-            if (round((float) $available + $delta, 2) < 0) {
+            if (round($available + $delta, 2) < 0) {
                 throw ValidationException::withMessages([
-                    'days' => 'Insufficient leave credits for this adjustment.',
+                    'days' => "Insufficient leave credits for this adjustment. Available: {$available} day(s).",
                 ]);
             }
 
@@ -281,7 +272,7 @@ class LeaveCreditTransactionController extends Controller
                 'days_delta' => number_format($delta, 2, '.', ''),
                 'cycle_start' => $cycleStart,
                 'cycle_end' => $cycleEnd,
-                'effective_date' => $today,
+                'effective_date' => $today->toDateString(),
                 'reference_key' => 'ADJ-'.Str::uuid(),
                 'remarks' => $validated['remarks'],
                 'created_by' => $request->user()->id,
