@@ -25,15 +25,18 @@ return new class extends Migration
             // Who asked for the trip
             $table->foreignId('requesting_department_id')->constrained('departments')->restrictOnDelete();
             $table->foreignId('requested_by')->constrained('employees')->restrictOnDelete();
+            $table->foreignId('approved_by')->nullable()->constrained('employees')->nullOnDelete();
 
             // Plan
             $table->date('trip_date');
             $table->time('scheduled_departure');
             $table->time('expected_return');
+            $table->string('vehicle_mode', 20)->default('company');
+            $table->string('vehicle_other', 100)->nullable();
 
-            // Assignment
-            $table->foreignId('driver_id')->constrained('drivers_info')->restrictOnDelete();
-            $table->foreignId('vehicle_id')->constrained('vehicles')->restrictOnDelete();
+            // Assignment (non-company transport has no driver or company vehicle)
+            $table->foreignId('driver_id')->nullable()->constrained('drivers_info')->restrictOnDelete();
+            $table->foreignId('vehicle_id')->nullable()->constrained('vehicles')->restrictOnDelete();
             $table->string('destination');
             $table->string('purpose');
 

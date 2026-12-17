@@ -15,6 +15,8 @@ return new class extends Migration
             $table->dateTime('due_date');
             $table->enum('status', ['pending', 'completed'])->default('pending');
             $table->text('remarks')->nullable();
+            // Foreign key to lifecycle_evaluation_documents is added in that table's migration.
+            $table->unsignedBigInteger('evaluation_document_id')->nullable();
             $table->unique(['employee_id', 'lifecycle_stage_id'], 'emp_lifecycle_unique');
             $table->timestamps();
         });

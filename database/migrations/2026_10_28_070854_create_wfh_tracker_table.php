@@ -29,6 +29,9 @@ return new class extends Migration
                 ->nullOnDelete();
 
             $table->string('status')->default('pending');
+            $table->text('remarks')->nullable();
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('reviewed_at')->nullable();
 
             $table->timestamps();
 

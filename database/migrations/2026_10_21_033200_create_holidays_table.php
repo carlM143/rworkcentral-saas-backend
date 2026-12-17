@@ -34,6 +34,11 @@ return new class extends Migration
             $table->string('applies_to')
                 ->default('all_locations');
 
+            $table->boolean('is_working_day')->default(false);
+
+            // all / specific (see holiday_employee_coverage)
+            $table->string('employee_coverage')->default('all');
+
             // Active / Inactive
             $table->boolean('status')->default(true);
 
@@ -51,10 +56,18 @@ return new class extends Migration
                 'holiday_date',
             ]);
         });
+
+        // Employees covered by a holiday whose employee_coverage is "specific"
+        Schema::create('holiday_employee_coverage', function (Blueprint $table) {
+            $table->foreignId('holiday_id')->constrained('holidays')->cascadeOnDelete();
+            $table->foreignId('employee_id')->constrained('employees')->restrictOnDelete();
+            $table->primary(['holiday_id', 'employee_id']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('holiday_employee_coverage');
         Schema::dropIfExists('holidays');
     }
 };

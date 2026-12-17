@@ -16,6 +16,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->string('image_path');
+            $table->string('original_name')->nullable();
 
             $table->timestamps();
         });

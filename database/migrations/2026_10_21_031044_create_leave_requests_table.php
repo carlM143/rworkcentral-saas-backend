@@ -15,6 +15,13 @@ return new class extends Migration
                 ->constrained('employees')
                 ->restrictOnDelete();
 
+            // Department head (first-level) approval
+            $table->foreignId('dept_head_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('dept_head_status', 20)->default('skipped');
+            $table->timestamp('dept_head_acted_at')->nullable();
+            $table->text('dept_head_remarks')->nullable();
+            $table->index(['dept_head_id', 'dept_head_status']);
+
             $table->foreignId('leave_type_id')
                 ->constrained('leave_types')
                 ->restrictOnDelete();

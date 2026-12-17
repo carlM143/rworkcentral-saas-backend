@@ -14,9 +14,7 @@ use App\Models\TimeLog;
 use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\AttendanceReportService;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -57,15 +55,11 @@ class AttendanceReportTest extends TestCase
             '2026_10_21_033200_create_holidays_table.php',
             '2026_10_29_014726_create_work_schedule_days_table.php',
             '2026_10_30_151602_create_time_log_correction_requests_table.php',
-            '2026_10_31_113703_add_attendance_schedule_snapshot_to_time_logs_table.php',
             '2026_11_04_013150_create_holiday_locations_table.php',
-            '2026_11_04_060000_support_work_calendar.php',
-            '2026_11_05_010000_add_holiday_employee_coverage.php',
             '2026_11_05_113338_create_rest_day_switch_requests_table.php',
             '2026_11_09_023059_create_work_schedule_revisions_table.php',
             '2026_11_10_070833_create_holiday_dates_table.php',
             '2026_11_12_120000_create_lifecycle_evaluation_documents_table.php',
-            '2026_11_12_130000_complete_lifecycle_workflows.php',
         ] as $migration) (require database_path('migrations/'.$migration))->up();
         $this->travelTo(now()->setDate(2026, 11, 17)->setTime(12, 0));
         $this->admin = User::factory()->create(['role_id' => Role::firstOrCreate(['name' => 'Administrator'])->id]);
@@ -91,10 +85,6 @@ class AttendanceReportTest extends TestCase
 
     public function test_all_employees_totals_missing_logs_leave_holidays_and_future_days(): void
     {
-        // Added by a later migration that needs tables this test does not create
-        foreach (['leave_requests', 'overtime_requests'] as $table) {
-            Schema::table($table, fn (Blueprint $t) => $t->string('dept_head_status', 20)->default('skipped'));
-        }
         Employee::create(['emp_id' => 1002, 'firstname' => 'Bob', 'lastname' => 'No schedule', 'birthday' => '1990-01-01', 'status' => true]);
         TimeLog::create(['employee_id' => $this->employee->id, 'work_date' => '2026-11-09', 'time_in' => '2026-11-09 08:10:00', 'time_out' => '2026-11-09 17:00:00', 'worked_minutes' => 470, 'chargeable_late_minutes' => 5, 'late_minutes' => 10, 'source' => 'qr', 'status' => 'Present']);
         TimeLog::create(['employee_id' => $this->employee->id, 'work_date' => '2026-11-10', 'time_in' => '2026-11-10 08:00:00', 'worked_minutes' => 480, 'source' => 'wfh', 'status' => 'Incomplete']);

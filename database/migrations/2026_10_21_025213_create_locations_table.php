@@ -15,6 +15,8 @@ return new class extends Migration
             $table->string('location_name');
             $table->string('city');
             $table->string('province')->nullable();
+            $table->string('region_code', 12)->nullable();
+            $table->string('wage_classification', 50)->default('non_agriculture');
 
             $table->boolean('status')->default(true);
 

@@ -13,7 +13,7 @@ return new class extends Migration
 
             $table->foreignId('contribution_type_id')
                 ->constrained('contribution_types')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->enum('calculation_method', [
                 'percentage',
@@ -21,10 +21,16 @@ return new class extends Migration
                 'fixed',
             ]);
 
-            $table->string('salary_basis');
+            // Empty for "fixed" contributions, which do not depend on salary
+            $table->string('salary_basis')->nullable();
 
             $table->decimal('employee_rate', 8, 5)->nullable();
             $table->decimal('employer_rate', 8, 5)->nullable();
+
+            // Flat amounts and deduction frequency for the "fixed" method
+            $table->decimal('employee_amount', 12, 2)->nullable();
+            $table->decimal('employer_amount', 12, 2)->nullable();
+            $table->string('frequency', 30)->nullable();
 
             $table->decimal('minimum_salary_base', 12, 2)->nullable();
             $table->decimal('maximum_salary_base', 12, 2)->nullable();

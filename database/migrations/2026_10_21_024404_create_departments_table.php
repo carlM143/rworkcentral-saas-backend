@@ -15,6 +15,9 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete();
 
+            // Department head; the foreign key to employees is added in the employees migration.
+            $table->unsignedBigInteger('head_employee_id')->nullable();
+
             $table->foreignId('company_id')
                 ->constrained('companies')
                 ->restrictOnDelete();

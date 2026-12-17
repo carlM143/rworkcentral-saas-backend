@@ -29,6 +29,11 @@ return new class extends Migration
             $table->decimal('total_payable_amount', 12, 2);
             $table->decimal('opening_balance', 12, 2);
             $table->decimal('deduction_amount', 12, 2);
+            // Which cutoff of the month the loan is deducted in (like contribution deduction settings).
+            // deduction_amount is the monthly amount; each cutoff deducts its percent of it.
+            // Default: whole amount on the 1st cutoff (once a month).
+            $table->decimal('first_cutoff_percent', 5, 2)->default(100);
+            $table->decimal('second_cutoff_percent', 5, 2)->default(0);
             // How many months the loan is deducted (payment term)
             $table->unsignedSmallInteger('term_months')->nullable();
 

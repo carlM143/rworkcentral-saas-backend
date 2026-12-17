@@ -17,14 +17,18 @@ return new class extends Migration
                 ->constrained('employments')
                 ->restrictOnDelete();
 
-            $table->string('licence_no')->unique();
+            $table->string('licence_no')->nullable()->unique();
             $table->string('drivers_code')->nullable()->unique();
             $table->date('expire_date');
             $table->string('image_path')->nullable();
 
+            // active | inactive: HR can deactivate a driver without deleting their trip history.
+            $table->string('status')->default('active');
+
             $table->timestamps();
 
             $table->index('expire_date');
+            $table->index('status');
         });
     }
 

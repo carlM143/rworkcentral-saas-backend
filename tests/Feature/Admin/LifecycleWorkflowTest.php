@@ -22,10 +22,7 @@ class LifecycleWorkflowTest extends LifecycleConfigurationTest
             '2026_10_21_025213_create_locations_table.php',
             '2026_10_21_025214_create_employments_table.php',
             '2026_11_12_120000_create_lifecycle_evaluation_documents_table.php',
-            '2026_11_12_130000_complete_lifecycle_workflows.php',
-            '2026_11_12_140000_add_stage_attachment_requirement.php',
             '2026_11_12_150000_create_lifecycle_employment_type_changes.php',
-            '2026_11_18_000001_add_effective_date_to_lifecycle_employment_type_changes.php',
         ] as $migration) (require database_path('migrations/'.$migration))->up();
     }
 

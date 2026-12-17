@@ -21,11 +21,11 @@ return new class extends Migration
 
             $table->foreignId('contribution_type_id')
                 ->constrained('contribution_types')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->foreignId('contribution_rate_schedule_id')
                 ->constrained('contribution_rate_schedules')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->date('contribution_month');
 

@@ -11,6 +11,9 @@ return new class extends Migration
         Schema::create('payroll_groups', function (Blueprint $table) {
             $table->id();
             $table->string('group_name')->unique();
+            $table->text('description')->nullable();
+            $table->string('frequency', 30)->default('semi_monthly');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

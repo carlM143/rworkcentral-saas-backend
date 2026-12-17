@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string('previous_type_name');
             $table->string('new_type_name');
             $table->text('reason');
+            $table->date('effective_date')->nullable();
             $table->timestamps();
         });
     }

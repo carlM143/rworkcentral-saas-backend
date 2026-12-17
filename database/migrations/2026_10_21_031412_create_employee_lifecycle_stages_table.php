@@ -14,6 +14,9 @@ return new class extends Migration
             $table->string('stage_name');
             $table->string('stage_code');
             $table->unsignedInteger('months_after_hire');
+            $table->unsignedInteger('end_month_after_hire')->nullable();
+            $table->boolean('is_managed_regularization')->default(false);
+            $table->boolean('requires_attachment')->default(true);
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('status')->default(true);
             $table->unique(['lifecycle_policy_id', 'stage_code']);

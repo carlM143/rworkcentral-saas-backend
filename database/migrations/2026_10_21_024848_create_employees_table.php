@@ -27,10 +27,19 @@ return new class extends Migration
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
+
+        // departments is created before employees, so its head foreign key is added here.
+        Schema::table('departments', function (Blueprint $table) {
+            $table->foreign('head_employee_id')->references('id')->on('employees')->nullOnDelete();
+        });
     }
 
     public function down(): void
     {
+        Schema::table('departments', function (Blueprint $table) {
+            $table->dropForeign(['head_employee_id']);
+        });
+
         Schema::dropIfExists('employees');
     }
 };

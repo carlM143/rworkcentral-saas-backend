@@ -22,6 +22,9 @@ return new class extends Migration
                 ->constrained('salary_setups')
                 ->restrictOnDelete();
 
+            // Wage order that triggered the adjustment; the foreign key is added in the wage orders migration.
+            $table->unsignedBigInteger('wage_order_id')->nullable();
+
             // Adjustment Information
             $table->string('adjustment_type');
 

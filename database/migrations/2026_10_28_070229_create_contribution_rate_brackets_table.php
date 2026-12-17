@@ -13,7 +13,7 @@ return new class extends Migration
 
             $table->foreignId('contribution_rate_schedule_id')
                 ->constrained('contribution_rate_schedules')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->decimal('salary_from', 12, 2);
             $table->decimal('salary_to', 12, 2)->nullable();

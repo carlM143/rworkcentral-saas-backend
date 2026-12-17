@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('region_code', 12);
             $table->string('order_no', 50)->unique();
             $table->string('title');
+            $table->date('effective_date')->nullable();
             $table->date('issued_date')->nullable();
             $table->date('published_date')->nullable();
             $table->string('status', 20)->default('draft');
@@ -30,21 +31,27 @@ return new class extends Migration
             $table->id();
             $table->foreignId('wage_order_id')->constrained('wage_orders')->cascadeOnDelete();
             $table->string('classification', 50);
-            $table->unsignedTinyInteger('tranche_no')->default(1);
-            $table->date('effective_date');
             $table->decimal('daily_rate', 10, 2);
             $table->decimal('cola', 10, 2)->default(0);
             $table->decimal('previous_rate', 10, 2)->nullable();
             $table->string('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['wage_order_id', 'classification', 'tranche_no'], 'wage_order_rate_unique');
-            $table->index(['classification', 'effective_date']);
+            $table->unique(['wage_order_id', 'classification'], 'wage_order_rate_unique');
+        });
+
+        // salary_adjustments is created earlier, so its foreign key is added here.
+        Schema::table('salary_adjustments', function (Blueprint $table) {
+            $table->foreign('wage_order_id')->references('id')->on('wage_orders')->nullOnDelete();
         });
     }
 
     public function down(): void
     {
+        Schema::table('salary_adjustments', function (Blueprint $table) {
+            $table->dropForeign(['wage_order_id']);
+        });
+
         Schema::dropIfExists('wage_order_rates');
         Schema::dropIfExists('wage_orders');
     }

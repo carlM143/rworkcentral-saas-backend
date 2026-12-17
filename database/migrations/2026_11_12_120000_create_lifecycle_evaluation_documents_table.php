@@ -17,10 +17,31 @@ return new class extends Migration {
             $table->unsignedBigInteger('size');
             $table->timestamps();
         });
+
+        // employee_lifecycle_milestones is created earlier, so its foreign key is added here.
+        Schema::table('employee_lifecycle_milestones', function (Blueprint $table) {
+            $table->foreign('evaluation_document_id')
+                ->references('id')->on('lifecycle_evaluation_documents')->nullOnDelete();
+        });
+
+        Schema::create('employee_offboardings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('employee_id')->constrained()->restrictOnDelete();
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->string('status')->default('Draft');
+            $table->json('details');
+            $table->timestamps();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('employee_offboardings');
+
+        Schema::table('employee_lifecycle_milestones', function (Blueprint $table) {
+            $table->dropForeign(['evaluation_document_id']);
+        });
+
         Schema::dropIfExists('lifecycle_evaluation_documents');
     }
 };

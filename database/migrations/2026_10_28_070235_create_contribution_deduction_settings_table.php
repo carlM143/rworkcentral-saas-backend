@@ -17,7 +17,7 @@ return new class extends Migration
 
             $table->foreignId('contribution_type_id')
                 ->constrained('contribution_types')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->decimal('first_cutoff_percent', 5, 2)->default(0);
             $table->decimal('second_cutoff_percent', 5, 2)->default(0);

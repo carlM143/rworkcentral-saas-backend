@@ -60,7 +60,12 @@ return new class extends Migration
             $table->foreignId('finalized_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('finalized_at')->nullable();
 
+            // When HR sent the payslip to the employee's account (null = not sent yet)
+            $table->timestamp('payslip_sent_at')->nullable();
+            $table->foreignId('payslip_sent_by')->nullable()->constrained('users')->nullOnDelete();
+
             $table->unique(['employee_id', 'payroll_period_id']);
+            $table->index(['employee_id', 'payslip_sent_at']);
             $table->index(['payroll_period_id', 'status']);
             $table->timestamps();
         });
