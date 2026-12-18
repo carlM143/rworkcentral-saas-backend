@@ -41,6 +41,26 @@ Route::prefix('employee')->middleware('auth:sanctum')->group(function () {
     }
 });
 
+// Super Admin (platform owner portal): /api/super-admin/...
+Route::prefix('super-admin')->name('super-admin.')->group(function () {
+    // Not wrapped in auth:sanctum, so superAdmin.php can also hold the public
+    // routes (login, forgot password). Its protected routes add auth:sanctum there.
+    require __DIR__.'/api/superAdmin.php';
+
+    // Sign-in required, like admin and employee
+    Route::middleware('auth:sanctum')->group(function () {
+        // files directly in api/super-admin/
+        foreach (glob(__DIR__.'/api/super-admin/*.php') ?: [] as $file) {
+            require $file;
+        }
+
+        // files in api/super-admin/carl/, api/super-admin/charles/, etc.
+        foreach (glob(__DIR__.'/api/super-admin/*/*.php') ?: [] as $file) {
+            require $file;
+        }
+    });
+});
+
 // Route::get('/ping', function () {
 //     return response()->json([
 //         'success' => true,
