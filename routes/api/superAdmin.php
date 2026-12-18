@@ -9,6 +9,9 @@
 |   Route::get('/tenants', ...)  →  GET /api/super-admin/tenants
 */
 
+use App\Http\Controllers\Api\SuperAdmin\PlanController;
+use App\Http\Controllers\Api\SuperAdmin\RequestDemoController;
+use App\Http\Controllers\Api\SuperAdmin\SuperAdminAuthController;
 use Illuminate\Support\Facades\Route;
 
 // ---------------------------------------------------------------------
@@ -19,19 +22,27 @@ Route::get('/ping', fn () => response()->json([
     'message' => 'Super Admin API is connected!',
 ]))->name('ping');
 
-// Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [SuperAdminAuthController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('login');
+
 // Route::post('/forgot-password', [SuperAdminAuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
 
 // ---------------------------------------------------------------------
 // Protected: signed-in Super Admin only
 // ---------------------------------------------------------------------
-Route::middleware('auth:sanctum')->group(function () {
-    // Route::get('/me', [SuperAdminAuthController::class, 'me']);
-    // Route::post('/logout', [SuperAdminAuthController::class, 'logout']);
+Route::middleware(['auth:sanctum', 'super-admin'])->group(function () {
+    Route::get('/me', [SuperAdminAuthController::class, 'me'])->name('me');
+    Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
 
-    // Tenants, plans, invoices, settings (pages under /super-admin in the frontend)
+    // Demo requests from the website: list, view, update (e.g. mark done), delete
+    Route::apiResource('request-demos', RequestDemoController::class)->except('store');
+
+    // Plans: list (shown + hidden), add, view, edit, delete
+    Route::apiResource('plans', PlanController::class);
+
+    // Tenants, invoices, settings (pages under /super-admin in the frontend)
     // Route::apiResource('tenants', TenantController::class);
-    // Route::apiResource('plans', PlanController::class);
     // Route::get('/invoices', [InvoiceController::class, 'index']);
     // Route::get('/settings', [SettingController::class, 'show']);
 });

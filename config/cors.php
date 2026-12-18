@@ -40,6 +40,9 @@ $defaultOrigins = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'https://rwork-frontend.rwebcloud.app',
+    // Super Admin portal + public website (rworkcentral-super-admin)
+    'http://localhost:3001',
+    'http://127.0.0.1:3001',
 ];
 
 $envOrigins = array_filter(array_map(

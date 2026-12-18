@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'privilege' => \App\Http\Middleware\EnsurePrivilege::class,
+            // Super Admin portal: use after auth:sanctum
+            'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
 
         // Settings › System Settings: maintenance mode and password expiry

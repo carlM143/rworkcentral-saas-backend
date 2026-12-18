@@ -13,6 +13,9 @@ Route::get('/ping', function () {
 // Public: system name, maintenance notice and password rules (sign-in pages)
 Route::get('/system-status', [SystemSettingController::class, 'status']);
 
+// Public website (rworkcentral-super-admin): no sign-in, /api/...
+require __DIR__.'/api/frontend.php';
+
 require __DIR__.'/api/auth.php';
 
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
@@ -43,12 +46,12 @@ Route::prefix('employee')->middleware('auth:sanctum')->group(function () {
 
 // Super Admin (platform owner portal): /api/super-admin/...
 Route::prefix('super-admin')->name('super-admin.')->group(function () {
-    // Not wrapped in auth:sanctum, so superAdmin.php can also hold the public
-    // routes (login, forgot password). Its protected routes add auth:sanctum there.
+    // Not wrapped in sign-in, so superAdmin.php can also hold the public
+    // routes (login, forgot password). Its protected routes add the sign-in there.
     require __DIR__.'/api/superAdmin.php';
 
-    // Sign-in required, like admin and employee
-    Route::middleware('auth:sanctum')->group(function () {
+    // Signed-in Super Admin only (a company admin or employee token is refused)
+    Route::middleware(['auth:sanctum', 'super-admin'])->group(function () {
         // files directly in api/super-admin/
         foreach (glob(__DIR__.'/api/super-admin/*.php') ?: [] as $file) {
             require $file;

@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
+use App\Models\SuperAdmin;
 use App\Models\UndertimeRequest;
 use App\Models\User;
 use App\Models\WorkFromHome;
 use App\Observers\DepartmentHeadApprovalObserver;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Each token works only in its own app: a Super Admin token on
+        // /api/super-admin/*, a company admin or employee token everywhere else.
+        Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid): bool {
+            if (! $isValid) {
+                return false;
+            }
+
+            $isSuperAdminToken = $accessToken->tokenable instanceof SuperAdmin;
+            $onSuperAdminApi = request()->is('api/super-admin', 'api/super-admin/*');
+
+            return $isSuperAdminToken === $onSuperAdminApi;
+        });
+
         Gate::define('manage-salary-adjustments', function (User $user) {
 
             $role = $user->role;

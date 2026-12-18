@@ -51,6 +51,9 @@ class DatabaseSeeder extends Seeder
             PrivilegeSeeder::class,
 
             SalarySetupSeeder::class,
+
+            SuperAdminSeeder::class,
+            PlanSeeder::class,
         ]);
     }
 }

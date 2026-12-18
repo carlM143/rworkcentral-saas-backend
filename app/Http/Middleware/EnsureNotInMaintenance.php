@@ -14,7 +14,8 @@ class EnsureNotInMaintenance
     {
         $maintenance = SystemSettings::maintenance();
 
-        if (! $maintenance['enabled']) {
+        // The platform owner portal is not part of the HRIS maintenance mode.
+        if (! $maintenance['enabled'] || $request->is('api/super-admin', 'api/super-admin/*')) {
             return $next($request);
         }
 

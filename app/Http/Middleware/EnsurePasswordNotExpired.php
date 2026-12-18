@@ -26,6 +26,9 @@ class EnsurePasswordNotExpired
         'api/admin/account/*',
         'api/employee/profile',
         'api/employee/profile/*',
+        // Super Admin accounts are not covered by the HRIS password policy.
+        'api/super-admin',
+        'api/super-admin/*',
     ];
 
     public function handle(Request $request, Closure $next): Response
