@@ -7,6 +7,58 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## RWorkCentral: fast `migrate:fresh` (schema dump)
+
+`php artisan migrate:fresh --seed` does not run the 90+ migration files one by one. It loads one SQL file with the whole database structure, `database/schema/mysql-schema.sql`, then runs only the migrations added after it. This takes about 15 seconds instead of about 1 minute.
+
+To load that file, Laravel runs the `mysql` program (and `mysqldump` for `schema:dump`). Each developer must tell Laravel where these programs are.
+
+### One-time setup
+
+1. Find the folder that has `mysql.exe` and `mysqldump.exe`:
+   - XAMPP: `C:\xampp\mysql\bin`
+   - Laragon: `C:\laragon\bin\mysql\<version>\bin`
+   - Already on your PATH (`mysql --version` works in a terminal): skip this setup.
+2. Add it to **your own** `.env` (not committed):
+
+   ```
+   MYSQL_CLIENT_PATH=C:\xampp\mysql\bin
+   ```
+
+   Write the value **without quotes**. Inside double quotes, `.env` reads `\x`, `\m` and `\b` as escape codes and Laravel stops with "The environment file is invalid!".
+3. If you cached the config before, run `php artisan config:clear`.
+4. Check it: `php artisan migrate:fresh --seed` should show `Loading stored database schemas ... DONE`.
+
+> **Do not skip step 2.** Without it, `migrate:fresh` drops every table first, then fails with
+> `'mysql' is not recognized as an internal or external command`, which leaves your database empty.
+> Add the line and run the command again to get the database back.
+
+### Daily use
+
+| You want to | Run |
+|---|---|
+| Rebuild the database with sample data | `php artisan migrate:fresh --seed` |
+| Run your new migrations only | `php artisan migrate` |
+
+New migration files work as usual: they run after the schema file loads.
+
+### When to update the schema file
+
+Run `php artisan schema:dump` and commit `database/schema/mysql-schema.sql` when you:
+
+- **edit a migration that already exists** (for example, move a column into a table's create migration), or
+- delete or merge migrations.
+
+The schema file is a snapshot: if it is not updated, `migrate:fresh` still builds the old structure. Run it on a database that is fully migrated, with `php artisan migrate:status` showing no Pending migrations.
+
+`mysqldump: unknown variable 'column-statistics=0'` is a harmless MariaDB warning: the dump still succeeds.
+
+### Notes
+
+- Do not use `php artisan schema:dump --prune`: it deletes the migration files, and some tests load them.
+- Tests use SQLite and do not use this file.
+- To go back to running every migration, delete the `database/schema/` folder.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

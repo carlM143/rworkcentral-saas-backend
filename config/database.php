@@ -131,6 +131,13 @@ return [
     ],
 
     /*
+    | Folder of the mysql / mysqldump programs, when they are not on the PATH
+    | (e.g. C:\xampp\mysql\bin). Needed by migrate:fresh to load the schema
+    | dump (database/schema/mysql-schema.sql) and by schema:dump.
+    */
+    'client_path' => env('MYSQL_CLIENT_PATH'),
+
+    /*
     |--------------------------------------------------------------------------
     | Redis Databases
     |--------------------------------------------------------------------------

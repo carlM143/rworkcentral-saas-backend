@@ -28,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // artisan migrate:fresh / schema:dump run the mysql and mysqldump
+        // programs: find them in MYSQL_CLIENT_PATH when they are not on the PATH.
+        $clientPath = config('database.client_path');
+        if ($this->app->runningInConsole() && $clientPath && is_dir($clientPath)) {
+            $path = $clientPath.PATH_SEPARATOR.(getenv('PATH') ?: '');
+            putenv("PATH={$path}");
+            $_ENV['PATH'] = $_SERVER['PATH'] = $path;
+        }
+
         // Each token works only in its own app: a Super Admin token on
         // /api/super-admin/*, a company admin or employee token everywhere else.
         Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid): bool {

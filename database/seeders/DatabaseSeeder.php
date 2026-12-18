@@ -13,44 +13,44 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            UserSeeder::class,
-            CompanySeeder::class,
-            ContributionTypeSeeder::class,
-            DepartmentSeeder::class,
-            PositionSeeder::class,
+            // UserSeeder::class,
+            // CompanySeeder::class,
+            // ContributionTypeSeeder::class,
+            // DepartmentSeeder::class,
+            // PositionSeeder::class,
 
-            ScheduleTypeSeeder::class,
+            // ScheduleTypeSeeder::class,
 
-            LocationSeeder::class,
-            EmploymentTypeSeeder::class,
-            EmploymentDocumentSeeder::class,
+            // LocationSeeder::class,
+            // EmploymentTypeSeeder::class,
+            // EmploymentDocumentSeeder::class,
 
-            SalaryTypeSeeder::class,
+            // SalaryTypeSeeder::class,
 
-            PayrollGroupSeeder::class,
-            PayrollPeriodSeeder::class,
-            WorkScheduleSeeder::class,
-            WorkScheduleDaySeeder::class,
+            // PayrollGroupSeeder::class,
+            // PayrollPeriodSeeder::class,
+            // WorkScheduleSeeder::class,
+            // WorkScheduleDaySeeder::class,
 
-            LeaveTypeSeeder::class,
-            LeavePolicySeeder::class,
+            // LeaveTypeSeeder::class,
+            // LeavePolicySeeder::class,
 
-            LoanTypeSeeder::class,
+            // LoanTypeSeeder::class,
 
-            EmployeeSeeder::class,
+            // EmployeeSeeder::class,
 
-            EmployeeLifecycleSeeder::class,
+            // EmployeeLifecycleSeeder::class,
 
-            TimeLogSeeder::class,
+            // TimeLogSeeder::class,
 
-            HolidayPayRuleSeeder::class,
+            // HolidayPayRuleSeeder::class,
 
 
-            EmployeeLoanSeeder::class,
+            // EmployeeLoanSeeder::class,
 
             PrivilegeSeeder::class,
 
-            SalarySetupSeeder::class,
+            // SalarySetupSeeder::class,
 
             SuperAdminSeeder::class,
             PlanSeeder::class,

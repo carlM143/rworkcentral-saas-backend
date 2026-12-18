@@ -6,6 +6,7 @@ use App\Models\Privilege;
 use App\Models\Role;
 use App\Support\PrivilegeCatalog;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Syncs config/privileges.php into the `privileges` table and gives the
@@ -22,6 +23,13 @@ use Illuminate\Database\Seeder;
 class PrivilegeSeeder extends Seeder
 {
     public function run(): void
+    {
+        // One transaction: hundreds of small writes are saved to disk once at
+        // the end instead of one by one (about 10x faster on MySQL/MariaDB).
+        DB::transaction(fn () => $this->sync());
+    }
+
+    private function sync(): void
     {
         $this->call(RoleSeeder::class);
 

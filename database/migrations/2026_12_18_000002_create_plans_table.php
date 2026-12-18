@@ -23,7 +23,9 @@ return new class extends Migration
             $table->unsignedInteger('max_employees')->default(0); // 0 = unlimited
             $table->json('highlights')->nullable(); // short bullets on the pricing cards
             $table->json('modules'); // modules this plan opens (see Plan::MODULES)
-            $table->boolean('is_popular')->default(false); // "Most popular" ribbon, one plan at a time
+            $table->boolean('is_popular')->default(false); // highlighted plan (blue border, picked first on sign up), one at a time
+            // Badge on the pricing card ("Most popular", "Best value", ...); any plan, empty = none
+            $table->string('badge', 30)->nullable();
             $table->boolean('is_active')->default(true); // shown on the pricing page
             // Promo: % off the monthly price, optional last day
             $table->unsignedTinyInteger('discount_percent')->nullable();
