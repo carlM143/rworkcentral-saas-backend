@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureTenantActive;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Tenant;
+use App\Models\TenantUserEmail;
 use App\Models\User;
 use App\Support\LoginGuard;
+use App\Support\PlanAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +17,13 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /**
+     * Fixed bcrypt hash (cost 12, of a random throwaway string), checked
+     * when the email belongs to no company, so that answer takes as long as
+     * a wrong password. Fixed so no new hash is computed per request.
+     */
+    private const DUMMY_HASH = '$2y$12$CrPwwzTrc22RlZU4hwGor.3E14VyTgVQWzmiPQmZfj5KgN.Esk2kq';
+
     /**
      * Authenticate user and issue Sanctum token.
      */
@@ -23,8 +34,44 @@ class AuthController extends Controller
             'password',
         ]);
 
+        // Find the company from the email (central lookup).
+        $tenantId = TenantUserEmail::tenantIdFor($credentials['email']);
+        $tenant = $tenantId !== null ? Tenant::find($tenantId) : null;
+
+        if (! $tenant) {
+            // Same work and same answer as a wrong password, so the response
+            // does not tell whether the email exists.
+            Hash::check($credentials['password'], self::DUMMY_HASH);
+
+            return $this->incorrectCredentials();
+        }
+
+        // Run the sign-in against that company's database, then restore the
+        // earlier context (none, on a real request), whatever the outcome.
+        $previous = tenancy()->initialized ? tenant() : null;
+
+        try {
+            tenancy()->initialize($tenant);
+
+            return $this->loginInTenant($request, $credentials, $tenant);
+        } finally {
+            if ($previous) {
+                tenancy()->initialize($previous);
+            } elseif (tenancy()->initialized) {
+                tenancy()->end();
+            }
+        }
+    }
+
+    /**
+     * The sign-in itself, inside the company's tenant context.
+     */
+    private function loginInTenant(LoginRequest $request, array $credentials, Tenant $tenant): JsonResponse
+    {
+        // Trimmed and lower-cased, like the central lookup (MySQL compares
+        // emails case-insensitively, so mixed-case stored emails still match).
         $user = User::query()
-            ->where('email', $credentials['email'])
+            ->where('email', TenantUserEmail::normalize($credentials['email']))
             ->first();
 
         // Locked after too many wrong passwords (Settings › System Settings).
@@ -32,13 +79,16 @@ class AuthController extends Controller
             return $this->refuse($locked, 423, ['locked' => true]);
         }
 
-        // Validate credentials.
+        // Validate credentials. A lookup row whose user is missing from the
+        // tenant database still pays for one bcrypt check (equal timing).
         if (
-            !$user ||
             !Hash::check(
                 $credentials['password'],
-                $user->password
-            )
+                // Only a missing user gets the dummy hash: a user without a
+                // password checks against '' and always fails.
+                $user ? (string) $user->password : self::DUMMY_HASH
+            ) ||
+            !$user
         ) {
             LoginGuard::failed($user);
 
@@ -47,10 +97,14 @@ class AuthController extends Controller
                 return $this->refuse($locked, 423, ['locked' => true]);
             }
 
-            return response()->json([
-                'success' => false,
-                'message' => 'The provided credentials are incorrect.',
-            ], 401);
+            return $this->incorrectCredentials();
+        }
+
+        // Subscription gate: checked only after the password is right, so it
+        // does not reveal which emails exist. No token, and no failed attempt.
+        $access = $tenant->accessState();
+        if ($access !== 'open') {
+            return EnsureTenantActive::paymentRequired($access);
         }
 
         // Maintenance mode: only administrators may sign in.
@@ -78,8 +132,22 @@ class AuthController extends Controller
                 'user' => $formattedUser,
                 'token' => $token,
                 'token_type' => 'Bearer',
+                // The HRIS app sends tenant.id as X-Tenant on every request.
+                'tenant' => [
+                    'id' => $tenant->id,
+                    'company_name' => $tenant->company_name,
+                    'access' => $access,
+                ],
             ],
         ], 200);
+    }
+
+    private function incorrectCredentials(): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'The provided credentials are incorrect.',
+        ], 401);
     }
 
     /**
@@ -149,6 +217,8 @@ class AuthController extends Controller
 
         if ($role) {
             $privileges = $role->privileges
+                // Privileges of modules the company's plan does not include.
+                ->filter(fn ($privilege) => PlanAccess::allowsPrivilege($privilege->module, $privilege->name))
                 ->map(function ($privilege) {
                     return [
                         'id' => $privilege->id,
@@ -178,6 +248,11 @@ class AuthController extends Controller
                 : null,
 
             'privileges' => $privileges,
+
+            // The company's plan: allowed module names (null = all) and the
+            // "module:name" privileges it blocks (even for Administrator).
+            'plan_modules' => PlanAccess::allowedModules(),
+            'plan_denied' => PlanAccess::deniedPrivilegeKeys(),
 
             // "Require a new password every N days" (Settings › System Settings)
             'password_expired' => LoginGuard::passwordExpired($user),

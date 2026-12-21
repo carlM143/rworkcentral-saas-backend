@@ -30,7 +30,9 @@ class LoginTest extends TestCase
             ->assertJsonPath('data.user.id', $user->id)
             ->assertJsonPath('data.user.email', $user->email)
             ->assertJsonPath('data.token_type', 'Bearer')
-            ->assertJsonStructure(['data' => ['token']]);
+            // The company found from the email (the HRIS app sends it as X-Tenant)
+            ->assertJsonPath('data.tenant.id', 'TEN-TEST')
+            ->assertJsonStructure(['data' => ['token', 'tenant' => ['id', 'company_name', 'access']]]);
 
         $this->assertDatabaseHas('personal_access_tokens', [
             'tokenable_type' => User::class,

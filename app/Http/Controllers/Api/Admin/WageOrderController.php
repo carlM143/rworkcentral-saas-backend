@@ -181,7 +181,7 @@ class WageOrderController extends Controller
         ]);
 
         $file = $request->file('document');
-        $path = $file->store("wage-orders/{$wageOrder->id}", 'public');
+        $path = $file->store(tenant_dir("wage-orders/{$wageOrder->id}"), 'public');
         $old = $wageOrder->document_path;
 
         $wageOrder->update(['document_path' => $path, 'document_name' => $file->getClientOriginalName()]);

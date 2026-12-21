@@ -155,7 +155,7 @@ class OvertimeController extends Controller
     {
         $file = $request->file('file') ?? $request->file('image');
         if ($file && $file->isValid()) {
-            return $file->store("requests/{$employeeId}", 'public');
+            return $file->store(tenant_dir("requests/{$employeeId}"), 'public');
         }
 
         $imageData = $request->input('image.dataUrl')
@@ -175,7 +175,7 @@ class OvertimeController extends Controller
 
                 if ($binary !== false) {
                     $fileName = 'req_'.time().'_'.Str::random(10).'.'.$extension;
-                    $path = "requests/{$employeeId}/{$fileName}";
+                    $path = tenant_dir("requests/{$employeeId}")."/{$fileName}";
                     Storage::disk('public')->put($path, $binary);
 
                     return $path;

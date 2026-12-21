@@ -557,7 +557,7 @@ class LeaveRequestController extends Controller
     {
         $file = $request->file('file') ?? $request->file('image');
         if ($file && $file->isValid()) {
-            return $file->store("requests/{$employeeId}", 'public');
+            return $file->store(tenant_dir("requests/{$employeeId}"), 'public');
         }
 
         $imageData = $request->input('image.dataUrl')
@@ -584,7 +584,7 @@ class LeaveRequestController extends Controller
             return null;
         }
 
-        $path = "requests/{$employeeId}/req_".Str::random(16).".{$extension}";
+        $path = tenant_dir("requests/{$employeeId}")."/req_".Str::random(16).".{$extension}";
         Storage::disk('public')->put($path, $binary);
 
         return $path;

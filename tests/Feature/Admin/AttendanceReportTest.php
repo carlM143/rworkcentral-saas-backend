@@ -60,7 +60,9 @@ class AttendanceReportTest extends TestCase
             '2026_11_09_023059_create_work_schedule_revisions_table.php',
             '2026_11_10_070833_create_holiday_dates_table.php',
             '2026_11_12_120000_create_lifecycle_evaluation_documents_table.php',
-        ] as $migration) (require database_path('migrations/'.$migration))->up();
+        ] as $migration) (require database_path('migrations/tenant/'.$migration))->up();
+        // HRIS routes need a tenant (X-Tenant); this test has no RefreshDatabase.
+        $this->actAsTestTenantWithCentralTables();
         $this->travelTo(now()->setDate(2026, 11, 17)->setTime(12, 0));
         $this->admin = User::factory()->create(['role_id' => Role::firstOrCreate(['name' => 'Administrator'])->id]);
         Sanctum::actingAs($this->admin);

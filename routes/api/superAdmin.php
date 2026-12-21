@@ -12,6 +12,7 @@
 use App\Http\Controllers\Api\SuperAdmin\PlanController;
 use App\Http\Controllers\Api\SuperAdmin\RequestDemoController;
 use App\Http\Controllers\Api\SuperAdmin\SuperAdminAuthController;
+use App\Http\Controllers\Api\SuperAdmin\TenantController;
 use Illuminate\Support\Facades\Route;
 
 // ---------------------------------------------------------------------
@@ -41,8 +42,13 @@ Route::middleware(['auth:sanctum', 'super-admin'])->group(function () {
     // Plans: list (shown + hidden), add, view, edit, delete
     Route::apiResource('plans', PlanController::class);
 
-    // Tenants, invoices, settings (pages under /super-admin in the frontend)
-    // Route::apiResource('tenants', TenantController::class);
+    // Tenants: list, view, add (creates the database), edit / turn access on-off, payments, resend invite
+    Route::apiResource('tenants', TenantController::class)->except('destroy');
+    Route::post('/tenants/{tenant}/payments', [TenantController::class, 'recordPayment'])->name('tenants.payments.store');
+    Route::post('/tenants/{tenant}/plan-request/dismiss', [TenantController::class, 'dismissPlanRequest'])->name('tenants.plan-request.dismiss');
+    Route::post('/tenants/{tenant}/resend-invite', [TenantController::class, 'resendInvite'])->name('tenants.resend-invite');
+
+    // Invoices, settings (pages under /super-admin in the frontend)
     // Route::get('/invoices', [InvoiceController::class, 'index']);
     // Route::get('/settings', [SettingController::class, 'show']);
 });

@@ -40,9 +40,16 @@ return [
 
         'database' => [
             'driver' => 'database',
-            'connection' => env('DB_CACHE_CONNECTION'),
+            // Pinned to the central connection (DB_CONNECTION, the same as
+            // tenancy.database.central_connection). Left null, the store would
+            // follow the default connection of whoever resolves it first:
+            // central on /login, the tenant database on tenant routes, so the
+            // two would read and clear different copies of the same key.
+            // Keys holding tenant data must carry the tenant id
+            // (see App\Support\SystemSettings::cacheKey()).
+            'connection' => env('DB_CACHE_CONNECTION', env('DB_CONNECTION', 'mysql')),
             'table' => env('DB_CACHE_TABLE', 'cache'),
-            'lock_connection' => env('DB_CACHE_LOCK_CONNECTION'),
+            'lock_connection' => env('DB_CACHE_LOCK_CONNECTION', env('DB_CACHE_CONNECTION', env('DB_CONNECTION', 'mysql'))),
             'lock_table' => env('DB_CACHE_LOCK_TABLE'),
         ],
 

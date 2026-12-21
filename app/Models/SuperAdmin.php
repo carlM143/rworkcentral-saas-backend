@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
  * Platform owner account for the Super Admin portal.
@@ -12,7 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 class SuperAdmin extends Authenticatable
 {
-    use HasApiTokens;
+    use CentralConnection, HasApiTokens;
 
     protected $fillable = [
         'name',

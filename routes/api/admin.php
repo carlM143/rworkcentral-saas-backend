@@ -449,3 +449,12 @@ Route::patch('evaluation-requests/{evaluationRequest}/close', [EvaluationRequest
 Route::patch('evaluation-requests/{evaluationRequest}/reopen', [EvaluationRequestController::class, 'reopen']);
 Route::delete('evaluation-requests/{evaluationRequest}', [EvaluationRequestController::class, 'destroy']);
 
+
+// ============================================
+// BILLING (company subscription, payments, plan change request)
+// ============================================
+
+Route::get('billing', [\App\Http\Controllers\Api\Admin\BillingController::class, 'show'])
+    ->middleware('privilege:settings,system.view');
+Route::post('billing/plan-request', [\App\Http\Controllers\Api\Admin\BillingController::class, 'requestPlan'])
+    ->middleware('privilege:settings,system.view');

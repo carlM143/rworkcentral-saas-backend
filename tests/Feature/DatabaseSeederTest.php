@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Plan;
+use App\Models\SuperAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -9,30 +11,12 @@ class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_database_seeder_uses_valid_departments_and_positions(): void
+    /** The central seeder only creates the Super Admin account and the plans (HRIS seeders run per tenant). */
+    public function test_database_seeder_seeds_only_central_data(): void
     {
         $this->seed();
 
-        $this->assertDatabaseHas('departments', [
-            'department_code' => 'RWS',
-            'department_name' => 'R Web Solutions',
-        ]);
-        $this->assertDatabaseHas('departments', [
-            'department_code' => 'TECH',
-            'department_name' => 'Technicians',
-        ]);
-        $this->assertDatabaseHas('positions', [
-            'position' => 'Web Developer',
-        ]);
-        $this->assertDatabaseHas('positions', [
-            'position' => 'Lead Technician',
-        ]);
-        $this->assertDatabaseCount('employees', 4);
-        $this->assertDatabaseHas('employees', [
-            'emp_id' => 1001,
-        ]);
-        $this->assertDatabaseHas('employees', [
-            'emp_id' => 1004,
-        ]);
+        $this->assertSame(1, SuperAdmin::count());
+        $this->assertGreaterThan(0, Plan::count());
     }
 }

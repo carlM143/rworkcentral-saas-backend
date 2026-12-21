@@ -33,8 +33,10 @@ class LifecycleEvaluationDocumentTest extends TestCase
             '2026_10_21_031413_create_employee_lifecycle_milestones_table.php',
             '2026_11_12_120000_create_lifecycle_evaluation_documents_table.php',
         ] as $migration) {
-            (require database_path('migrations/'.$migration))->up();
+            (require database_path('migrations/tenant/'.$migration))->up();
         }
+        // HRIS routes need a tenant (X-Tenant); this test has no RefreshDatabase.
+        $this->actAsTestTenantWithCentralTables();
     }
 
     public function test_documents_are_private_validated_and_limited_to_administrators(): void
