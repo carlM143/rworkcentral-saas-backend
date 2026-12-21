@@ -82,7 +82,7 @@ class WfhDocumentController extends Controller
 
         $storedPaths = [];
         $replacedDocument = null;
-        $directory = "wfh/{$workFromHome->employee_id}/{$workFromHome->id}";
+        $directory = tenant_dir("wfh/{$workFromHome->employee_id}/{$workFromHome->id}");
 
         try {
             DB::transaction(function () use (

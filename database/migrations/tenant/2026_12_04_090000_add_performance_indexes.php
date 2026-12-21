@@ -74,11 +74,13 @@ return new class extends Migration
 
             foreach ($sets as $columns) {
                 $name = $this->name($table, $columns);
-                $exists = DB::table('information_schema.statistics')
-                    ->where('table_schema', DB::getDatabaseName())
-                    ->where('table_name', $table)
-                    ->where('index_name', $name)
-                    ->exists();
+                $exists = $this->usesInformationSchema()
+                    ? DB::table('information_schema.statistics')
+                        ->where('table_schema', DB::getDatabaseName())
+                        ->where('table_name', $table)
+                        ->where('index_name', $name)
+                        ->exists()
+                    : collect(Schema::getIndexes($table))->contains(fn ($i) => $i['name'] === $name);
 
                 if ($exists) {
                     Schema::table($table, fn (Blueprint $t) => $t->dropIndex($name));
@@ -90,6 +92,12 @@ return new class extends Migration
     /** An existing index (or primary/foreign key) whose first columns are these. */
     private function hasIndexStartingWith(string $table, array $columns): bool
     {
+        if (! $this->usesInformationSchema()) {
+            return collect(Schema::getIndexes($table))->contains(
+                fn ($i) => array_slice(array_map('strtolower', $i['columns']), 0, count($columns)) === array_map('strtolower', $columns)
+            );
+        }
+
         $rows = DB::table('information_schema.statistics')
             ->where('table_schema', DB::getDatabaseName())
             ->where('table_name', $table)
@@ -100,6 +108,11 @@ return new class extends Migration
         return $rows->groupBy('idx')
             ->map(fn ($cols) => $cols->sortBy('seq')->pluck('col')->map(fn ($c) => strtolower($c))->values()->all())
             ->contains(fn ($indexColumns) => array_slice($indexColumns, 0, count($columns)) === array_map('strtolower', $columns));
+    }
+
+    private function usesInformationSchema(): bool
+    {
+        return in_array(DB::getDriverName(), ['mysql', 'mariadb'], true);
     }
 
     private function name(string $table, array $columns): string

@@ -3,7 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Observers\TenantUserEmailObserver;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -12,6 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+#[ObservedBy(TenantUserEmailObserver::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -132,6 +135,11 @@ class User extends Authenticatable
         string $module,
         string $name
     ): bool {
+        // The plan check sits above the Administrator bypass.
+        if (! \App\Support\PlanAccess::allowsPrivilege($module, $name)) {
+            return false;
+        }
+
         if (\App\Support\PrivilegeCatalog::isAdminRole($this->role?->name)) {
             return true;
         }

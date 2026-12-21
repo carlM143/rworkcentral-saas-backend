@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
  * A demo request sent from the public website.
  */
 class RequestDemo extends Model
 {
+    use CentralConnection;
+
     public const METHODS = ['virtual', 'face_to_face'];
 
     protected $table = 'request_demo';

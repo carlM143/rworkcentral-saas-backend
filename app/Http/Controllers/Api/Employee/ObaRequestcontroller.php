@@ -119,7 +119,7 @@ class ObaRequestcontroller extends Controller
                     });
 
                 foreach ($request->file('images', []) as $file) {
-                    $path = $file->store('oba_images', 'public');
+                    $path = $file->store(tenant_dir('oba_images'), 'public');
                     $storedPaths[] = $path;
 
                     $obaRequest->images()->create(['image_path' => $path]);

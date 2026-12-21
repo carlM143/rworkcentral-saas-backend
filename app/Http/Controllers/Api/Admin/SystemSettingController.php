@@ -78,7 +78,9 @@ class SystemSettingController extends Controller
     /** Public: used by the sign-in pages and password forms. */
     public function status(): JsonResponse
     {
-        $s = SystemSettings::all();
+        // No X-Tenant (route uses tenant:optional): the defaults. Never read
+        // settings from the central database.
+        $s = tenancy()->initialized ? SystemSettings::all() : SystemSettings::defaults();
 
         return response()->json([
             'success' => true,
@@ -91,7 +93,7 @@ class SystemSettingController extends Controller
                     'require_uppercase' => $s['security']['require_uppercase'],
                     'require_number' => $s['security']['require_number'],
                     'require_symbol' => $s['security']['require_symbol'],
-                    'hints' => SystemSettings::passwordHints(),
+                    'hints' => SystemSettings::passwordHints($s['security']),
                 ],
             ],
         ]);

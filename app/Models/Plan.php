@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
  * A subscription plan (Starter, Pro, Business, ...).
  */
 class Plan extends Model
 {
-    use SoftDeletes;
+    use CentralConnection, SoftDeletes;
 
     /** Modules a plan can open (same names as the frontend). */
     public const MODULES = [

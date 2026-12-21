@@ -648,7 +648,7 @@ class LeaveApprovalController extends Controller
     {
         $file = $request->file('file') ?? $request->file('image');
         if ($file && $file->isValid()) {
-            return $file->store("requests/{$employeeId}", 'public');
+            return $file->store(tenant_dir("requests/{$employeeId}"), 'public');
         }
 
         $imageData = $request->input('image.dataUrl')
@@ -676,7 +676,7 @@ class LeaveApprovalController extends Controller
             ]);
         }
 
-        $path = "requests/{$employeeId}/admin_".Str::random(16).".{$extension}";
+        $path = tenant_dir("requests/{$employeeId}")."/admin_".Str::random(16).".{$extension}";
         Storage::disk('public')->put($path, $binary);
 
         return $path;

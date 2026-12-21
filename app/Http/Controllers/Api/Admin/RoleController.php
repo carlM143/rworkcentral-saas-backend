@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Privilege;
 use App\Models\Role;
+use App\Support\PlanAccess;
 use App\Support\PrivilegeCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,8 +37,11 @@ class RoleController extends Controller
         $ids = Privilege::query()->get(['id', 'module', 'name'])
             ->mapWithKeys(fn ($p) => ["{$p->module}:{$p->name}" => $p->id]);
 
+        // Privileges of modules outside the company's plan are not offered.
+        $denied = array_flip(PlanAccess::deniedPrivilegeKeys());
+
         $modules = collect(config('privileges.modules', []))
-            ->map(function (array $module, string $moduleKey) use ($ids) {
+            ->map(function (array $module, string $moduleKey) use ($ids, $denied) {
                 return [
                     'key' => $moduleKey,
                     'label' => $module['label'],
@@ -45,9 +49,12 @@ class RoleController extends Controller
                     // Which portal shows this module: checking it gives that portal access.
                     'portal' => $moduleKey === 'portal' ? null : ($module['portal'] ?? 'admin'),
                     'features' => collect($module['features'])
-                        ->map(function (array $feature, string $featureKey) use ($moduleKey, $ids) {
+                        ->map(function (array $feature, string $featureKey) use ($moduleKey, $ids, $denied) {
                             $actions = [];
                             foreach (PrivilegeCatalog::actionsOf($featureKey, $feature) as $action => $name) {
+                                if (isset($denied["{$moduleKey}:{$name}"])) {
+                                    continue;
+                                }
                                 $actions[$action] = $ids["{$moduleKey}:{$name}"] ?? null;
                             }
 
@@ -58,9 +65,12 @@ class RoleController extends Controller
                                 'actions' => $actions,   // action => privilege id (null = not seeded yet)
                             ];
                         })
+                        // A feature or module with nothing left is not shown.
+                        ->filter(fn ($f) => $f['actions'] !== [])
                         ->values(),
                 ];
             })
+            ->filter(fn ($m) => $m['features']->isNotEmpty())
             ->values();
 
         // array_values: actions are keyed by name ("view", ...); merging them by key
@@ -104,9 +114,10 @@ class RoleController extends Controller
             'message' => 'Role retrieved.',
             'data' => $this->summary($role, Privilege::query()->where('module', 'portal')->pluck('id', 'name')->all()) + [
                 // Administrator: every privilege, always.
+                // Blocked-by-plan privileges are hidden (still stored on the role).
                 'privilege_ids' => $locked
-                    ? Privilege::query()->pluck('id')->values()
-                    : $role->privileges->pluck('id')->values(),
+                    ? $this->allowedPrivilegeIds()
+                    : $role->privileges->pluck('id')->intersect($this->allowedPrivilegeIds())->values(),
                 'users' => $users,
             ],
         ]);
@@ -164,7 +175,13 @@ class RoleController extends Controller
             'privilege_ids.*' => ['integer', 'distinct', Rule::exists('privileges', 'id')],
         ]);
 
-        $role->privileges()->sync($validated['privilege_ids']);
+        // Only allowed ids can be added; what the role already holds for modules
+        // outside the plan stays (it comes back if the company upgrades).
+        $allowed = $this->allowedPrivilegeIds();
+        $kept = $role->privileges()->pluck('privileges.id')->diff($allowed);
+        $submitted = collect($validated['privilege_ids'])->intersect($allowed);
+
+        $role->privileges()->sync($submitted->merge($kept)->unique()->values()->all());
 
         return $this->showResponse($role, "Permissions of {$role->name} saved. Users see the change after their next page load.");
     }
@@ -204,7 +221,11 @@ class RoleController extends Controller
             'name' => $role->name,
             'locked' => $locked,
             'users_count' => (int) ($role->users_count ?? $role->users()->count()),
-            'privileges_count' => $locked ? Privilege::query()->count() : (int) ($role->privileges_count ?? $ids->count()),
+            'privileges_count' => $locked
+                ? $this->allowedPrivilegeIds()->count()
+                : ($role->relationLoaded('privileges')
+                    ? $ids->intersect($this->allowedPrivilegeIds())->count()
+                    : (int) ($role->privileges_count ?? $ids->count())),
             'portal' => match (true) {
                 $admin && $employee => 'Admin & Employee Portal',
                 $admin => 'Admin Portal',
@@ -212,6 +233,15 @@ class RoleController extends Controller
                 default => 'No portal access',
             },
         ];
+    }
+
+    /** Ids of the privileges the company's plan allows. */
+    private function allowedPrivilegeIds(): \Illuminate\Support\Collection
+    {
+        return Privilege::query()->get(['id', 'module', 'name'])
+            ->filter(fn ($p) => PlanAccess::allowsPrivilege($p->module, $p->name))
+            ->pluck('id')
+            ->values();
     }
 
     private function showResponse(Role $role, string $message, int $status = 200): JsonResponse

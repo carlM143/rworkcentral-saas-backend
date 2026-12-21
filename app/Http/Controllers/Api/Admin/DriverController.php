@@ -138,7 +138,7 @@ class DriverController extends Controller
                 ]);
 
                 if ($request->hasFile('image')) {
-                    $storedPath = $request->file('image')->store("drivers/{$driver->id}", 'public');
+                    $storedPath = $request->file('image')->store(tenant_dir("drivers/{$driver->id}"), 'public');
                     $driver->update(['image_path' => $storedPath]);
                 }
 
@@ -203,7 +203,7 @@ class DriverController extends Controller
 
         try {
             if ($request->hasFile('image')) {
-                $newImage = $request->file('image')->store("drivers/{$driverInfo->id}", 'public');
+                $newImage = $request->file('image')->store(tenant_dir("drivers/{$driverInfo->id}"), 'public');
             }
 
             $imagePath = $newImage

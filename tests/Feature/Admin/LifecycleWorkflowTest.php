@@ -23,7 +23,8 @@ class LifecycleWorkflowTest extends LifecycleConfigurationTest
             '2026_10_21_025214_create_employments_table.php',
             '2026_11_12_120000_create_lifecycle_evaluation_documents_table.php',
             '2026_11_12_150000_create_lifecycle_employment_type_changes.php',
-        ] as $migration) (require database_path('migrations/'.$migration))->up();
+        ] as $migration) (require database_path('migrations/tenant/'.$migration))->up();
+        // The test tenant is set up by LifecycleConfigurationTest::setUp().
     }
 
     private function employee(): Employee

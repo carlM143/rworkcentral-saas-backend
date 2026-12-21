@@ -30,8 +30,10 @@ class LifecycleConfigurationTest extends TestCase
             '2026_10_21_031412_create_employee_lifecycle_stages_table.php',
             '2026_10_21_031413_create_employee_lifecycle_milestones_table.php',
         ] as $migration) {
-            (require database_path('migrations/'.$migration))->up();
+            (require database_path('migrations/tenant/'.$migration))->up();
         }
+        // HRIS routes need a tenant (X-Tenant); this test has no RefreshDatabase.
+        $this->actAsTestTenantWithCentralTables();
     }
 
     public function test_administrator_manages_configuration_without_deleting_history(): void

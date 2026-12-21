@@ -54,7 +54,7 @@ class SystemSettings
     /** All settings: saved values over the defaults. */
     public static function all(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, function () {
+        return Cache::rememberForever(self::cacheKey(), function () {
             $values = self::defaults();
 
             try {
@@ -106,9 +106,18 @@ class SystemSettings
         return self::all();
     }
 
+    /**
+     * One cache entry per company: the cache store is shared by every
+     * tenant, and each tenant database has its own system_settings.
+     */
+    private static function cacheKey(): string
+    {
+        return self::CACHE_KEY.':'.(tenancy()->initialized ? tenant('id') : 'central');
+    }
+
     public static function forget(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::cacheKey());
     }
 
     public static function maintenance(): array
@@ -139,9 +148,9 @@ class SystemSettings
     }
 
     /** Plain-language rules, shown under password fields. */
-    public static function passwordHints(): array
+    public static function passwordHints(?array $security = null): array
     {
-        $s = self::all()['security'];
+        $s = $security ?? self::all()['security'];
 
         return array_values(array_filter([
             'At least '.(int) $s['password_min_length'].' characters',
