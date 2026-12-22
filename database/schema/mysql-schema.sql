@@ -39,6 +39,27 @@ CREATE TABLE `failed_jobs` (
   UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `inquiries`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `inquiries` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `topic` varchar(20) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `company` varchar(255) DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `phone` varchar(30) DEFAULT NULL,
+  `company_size` varchar(20) DEFAULT NULL,
+  `message` text NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'new',
+  `note` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `inquiries_status_created_at_index` (`status`,`created_at`),
+  KEY `inquiries_topic_index` (`topic`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `job_batches`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -99,6 +120,29 @@ CREATE TABLE `personal_access_tokens` (
   UNIQUE KEY `personal_access_tokens_token_unique` (`token`),
   KEY `personal_access_tokens_tokenable_type_tokenable_id_index` (`tokenable_type`,`tokenable_id`),
   KEY `personal_access_tokens_expires_at_index` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `plan_change_requests`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `plan_change_requests` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` varchar(20) NOT NULL,
+  `from_plan_id` bigint(20) unsigned DEFAULT NULL,
+  `to_plan_id` bigint(20) unsigned NOT NULL,
+  `requested_by_name` varchar(255) NOT NULL,
+  `requested_by_email` varchar(255) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `resolved_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `plan_change_requests_from_plan_id_foreign` (`from_plan_id`),
+  KEY `plan_change_requests_to_plan_id_foreign` (`to_plan_id`),
+  KEY `plan_change_requests_tenant_id_status_index` (`tenant_id`,`status`),
+  CONSTRAINT `plan_change_requests_from_plan_id_foreign` FOREIGN KEY (`from_plan_id`) REFERENCES `plans` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `plan_change_requests_tenant_id_foreign` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `plan_change_requests_to_plan_id_foreign` FOREIGN KEY (`to_plan_id`) REFERENCES `plans` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `plans`;
@@ -245,3 +289,5 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (6,'2026_12_18_0000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (7,'2026_12_19_000000_create_tenants_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (8,'2026_12_19_000001_create_tenant_user_emails_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (9,'2026_12_19_000002_create_tenant_payments_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10,'2026_12_19_000001_create_inquiries_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (11,'2026_12_21_000000_create_plan_change_requests_table',2);
