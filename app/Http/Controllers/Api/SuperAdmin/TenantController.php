@@ -23,7 +23,7 @@ use RuntimeException;
  */
 class TenantController extends Controller
 {
-    /** ?search= ?access=open|pending|ended ?plan_id= ?per_page= (1-100). meta.counts ignores ?access. */
+    /** ?search= ?access=open|pending|ended ?plan_id= ?per_page= (1-100, default 10). meta.counts ignores ?access. */
     public function index(Request $request): JsonResponse
     {
         $request->validate([
@@ -55,7 +55,7 @@ class TenantController extends Controller
             ->with('plan')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($request->integer('per_page', 10));
 
         return response()->json([
             'success' => true,

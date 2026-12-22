@@ -19,7 +19,7 @@ class InquiryController extends Controller
      * ?search=   name, company, email, phone or message
      * ?status=   new | contacted | closed
      * ?topic=    pricing | support | other
-     * ?per_page= 1-100 (default 15)
+     * ?per_page= 1-100 (default 10)
      */
     public function index(Request $request): JsonResponse
     {
@@ -43,7 +43,7 @@ class InquiryController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
             ->when($request->filled('topic'), fn ($q) => $q->where('topic', $request->input('topic')))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($request->integer('per_page', 10));
 
         // Counts for the status tabs (whole table, not just this page)
         $counts = Inquiry::query()
