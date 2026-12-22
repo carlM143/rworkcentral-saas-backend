@@ -5,16 +5,6 @@ namespace Database\Seeders;
 use App\Models\SuperAdmin;
 use Illuminate\Database\Seeder;
 
-/**
- * The first Super Admin account (platform owner portal).
- *
- *   SUPER_ADMIN_EMAIL=...  SUPER_ADMIN_PASSWORD=...  in .env, then
- *   php artisan db:seed --class=SuperAdminSeeder
- *
- * Local/testing only: without those values it uses the demo account shown on
- * the Super Admin login page. Elsewhere a password must be set in .env.
- * An existing account is left as it is (its password is not reset).
- */
 class SuperAdminSeeder extends Seeder
 {
     public function run(): void

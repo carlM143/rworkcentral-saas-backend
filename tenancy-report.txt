@@ -1,0 +1,481 @@
+RWorkCentral tenancy report - Mon, Dec 21, 2026 10:57:11 AM
+Database: saas_rworkcentral_db
+Branch: main  Commit: 2747f39 updating controller for super admin
+
+======== 1. TABLES NA MAY company_id / tenant_id ========
++---------------------------------+---------------+-------------+
+| TABLE_NAME                      | tenant_column | approx_rows |
++---------------------------------+---------------+-------------+
+| approval_workflows              | company_id    |           0 |
+| company_calendar_events         | company_id    |           0 |
+| company_location                | company_id    |           0 |
+| contribution_change_logs        | company_id    |           0 |
+| contribution_deduction_settings | company_id    |           0 |
+| departments                     | company_id    |           0 |
+| holidays                        | company_id    |           0 |
+| holiday_companies               | company_id    |           0 |
+| payroll_periods                 | company_id    |           0 |
+| thirteenth_month_calculations   | company_id    |           0 |
++---------------------------------+---------------+-------------+
+
+======== 2. TABLES NA WALANG company_id / tenant_id ========
++------------------------------------+-------------+
+| TABLE_NAME                         | approx_rows |
++------------------------------------+-------------+
+| approval_workflow_levels           |           0 |
+| attendance_qr_sessions             |           0 |
+| attendance_qr_tokens               |           0 |
+| attendance_scans                   |           0 |
+| cache                              |           3 |
+| cache_locks                        |           0 |
+| companies                          |           0 |
+| company_calendar_event_locations   |           0 |
+| contact_information                |           0 |
+| contact_person                     |           0 |
+| contribution_rate_brackets         |           0 |
+| contribution_rate_schedules        |           0 |
+| contribution_types                 |           0 |
+| department_approvers               |           0 |
+| department_request_approvals       |           0 |
+| documents                          |           0 |
+| drivers_info                       |           0 |
+| employees                          |           0 |
+| employee_allowance                 |           0 |
+| employee_departments_transfer      |           0 |
+| employee_lifecycle_milestones      |           0 |
+| employee_lifecycle_policies        |           0 |
+| employee_lifecycle_stages          |           0 |
+| employee_loans                     |           0 |
+| employee_loan_transactions         |           0 |
+| employee_offboardings              |           0 |
+| employee_payroll_group_assignments |           0 |
+| employments                        |           0 |
+| employment_documents               |           0 |
+| employment_types                   |           0 |
+| evaluation_requests                |           0 |
+| evaluation_request_evaluators      |           0 |
+| evaluation_templates               |           0 |
+| evaluation_template_categories     |           0 |
+| failed_jobs                        |           0 |
+| government_requirements            |           0 |
+| holiday_dates                      |           0 |
+| holiday_employee_coverage          |           0 |
+| holiday_locations                  |           0 |
+| holiday_pay_rules                  |           0 |
+| holiday_types                      |           0 |
+| inquiries                          |           0 |
+| jobs                               |           0 |
+| job_batches                        |           0 |
+| late_adjustments                   |           0 |
+| leave_credit_transactions          |           0 |
+| leave_policies                     |           0 |
+| leave_requests                     |           0 |
+| leave_request_dates                |           0 |
+| leave_types                        |           0 |
+| lifecycle_employment_type_changes  |           0 |
+| lifecycle_evaluation_documents     |           0 |
+| loan_types                         |           0 |
+| locations                          |           0 |
+| migrations                         |          93 |
+| notifications                      |           0 |
+| oba_employees                      |           0 |
+| oba_images                         |           0 |
+| oba_requests                       |           0 |
+| overtime_requests                  |           0 |
+| password_reset_tokens              |           0 |
+| payrolls                           |           0 |
+| payroll_contributions              |           0 |
+| payroll_groups                     |           0 |
+| payroll_holiday_pays               |           0 |
+| payroll_period_activities          |           0 |
+| payroll_tax_settings               |           0 |
+| personal_access_tokens             |           3 |
+| plans                              |           3 |
+| positions                          |           0 |
+| privileges                         |         232 |
+| request_demo                       |           1 |
+| rest_day_switch_requests           |           0 |
+| roles                              |           5 |
+| role_privileges                    |         476 |
+| salary_adjustments                 |           0 |
+| salary_adjustment_allowances       |           0 |
+| salary_setups                      |           0 |
+| salary_types                       |           0 |
+| schedule_types                     |           0 |
+| sessions                           |           0 |
+| super_admins                       |           1 |
+| system_settings                    |           0 |
+| thirteenth_month_calculation_items |           0 |
+| time_logs                          |           0 |
+| time_log_correction_requests       |           0 |
+| trip_tickets                       |           0 |
+| trip_ticket_passengers             |           0 |
+| undertime_requests                 |           0 |
+| users                              |           0 |
+| vehicles                           |           0 |
+| wage_orders                        |           0 |
+| wage_order_rates                   |           0 |
+| wfh_images                         |           0 |
+| wfh_tracker                        |           0 |
+| withholding_tax_brackets           |           0 |
+| withholding_tax_tables             |           0 |
+| work_from_home                     |           0 |
+| work_schedules                     |           0 |
+| work_schedule_days                 |           0 |
+| work_schedule_revisions            |           0 |
+| work_schedule_revision_days        |           0 |
++------------------------------------+-------------+
+
+======== 3. FOREIGN KEYS papunta sa companies / tenants ========
++---------------------------------+-------------+-----------------------+
+| TABLE_NAME                      | COLUMN_NAME | REFERENCED_TABLE_NAME |
++---------------------------------+-------------+-----------------------+
+| company_calendar_events         | company_id  | companies             |
+| company_location                | company_id  | companies             |
+| contribution_change_logs        | company_id  | companies             |
+| contribution_deduction_settings | company_id  | companies             |
+| departments                     | company_id  | companies             |
+| holidays                        | company_id  | companies             |
+| holiday_companies               | company_id  | companies             |
+| payroll_periods                 | company_id  | companies             |
+| thirteenth_month_calculations   | company_id  | companies             |
++---------------------------------+-------------+-----------------------+
+
+======== 4. COLUMNS ng users / companies ========
++-----------------------+----------------------+------+-----+---------+----------------+
+| Field                 | Type                 | Null | Key | Default | Extra          |
++-----------------------+----------------------+------+-----+---------+----------------+
+| id                    | bigint(20) unsigned  | NO   | PRI | NULL    | auto_increment |
+| role_id               | bigint(20) unsigned  | YES  | MUL | NULL    |                |
+| name                  | varchar(255)         | NO   |     | NULL    |                |
+| email                 | varchar(255)         | NO   | UNI | NULL    |                |
+| email_verified_at     | timestamp            | YES  |     | NULL    |                |
+| password              | varchar(255)         | NO   |     | NULL    |                |
+| remember_token        | varchar(100)         | YES  |     | NULL    |                |
+| created_at            | timestamp            | YES  |     | NULL    |                |
+| updated_at            | timestamp            | YES  |     | NULL    |                |
+| failed_login_attempts | smallint(5) unsigned | NO   |     | 0       |                |
+| locked_until          | timestamp            | YES  |     | NULL    |                |
+| password_changed_at   | timestamp            | YES  |     | NULL    |                |
++-----------------------+----------------------+------+-----+---------+----------------+
++--------------+---------------------+------+-----+---------+----------------+
+| Field        | Type                | Null | Key | Default | Extra          |
++--------------+---------------------+------+-----+---------+----------------+
+| id           | bigint(20) unsigned | NO   | PRI | NULL    | auto_increment |
+| admin_id     | bigint(20) unsigned | NO   | MUL | NULL    |                |
+| company_name | varchar(255)        | NO   |     | NULL    |                |
+| status       | tinyint(1)          | NO   |     | 1       |                |
+| created_at   | timestamp           | YES  |     | NULL    |                |
+| updated_at   | timestamp           | YES  |     | NULL    |                |
++--------------+---------------------+------+-----+---------+----------------+
+
+======== 5. ILAN ANG DATA KADA COMPANY ========
++-----------+
+| companies |
++-----------+
+|         0 |
++-----------+
+ERROR 1054 (42S22) at line 1: Unknown column 'company_id' in 'field list'
+ERROR 1054 (42S22) at line 1: Unknown column 'company_id' in 'field list'
+
+======== 6. TENANCY PACKAGE sa composer.json ========
+(wala)
+
+======== 7. GLOBAL SCOPES / TENANT TRAITS sa code ========
+(wala)
+
+======== 8. DATABASE-PER-TENANT na palatandaan ========
+(wala)
+
+======== 9. MIDDLEWARE ========
+EnsureNotInMaintenance.php
+EnsurePasswordNotExpired.php
+EnsurePrivilege.php
+EnsureSuperAdmin.php
+LogSlowRequests.php
+15:        $middleware->alias([
+22:        $middleware->api(append: [
+
+======== 10. MODELS: may binabanggit na company_id? ========
+NO   app/Models/AttendanceQrSession.php
+NO   app/Models/AttendanceQrToken.php
+NO   app/Models/AttendanceScan.php
+NO   app/Models/Company.php
+NO   app/Models/CompanyCalendarEvent.php
+NO   app/Models/ContactInformation.php
+NO   app/Models/ContactPerson.php
+YES  app/Models/ContributionChangeLog.php
+YES  app/Models/ContributionDeductionSetting.php
+NO   app/Models/ContributionRateBracket.php
+NO   app/Models/ContributionRateSchedule.php
+NO   app/Models/ContributionType.php
+YES  app/Models/Department.php
+NO   app/Models/Document.php
+NO   app/Models/DriverInfo.php
+NO   app/Models/Employee.php
+NO   app/Models/EmployeeAllowance.php
+NO   app/Models/EmployeeDepartmentTransfer.php
+NO   app/Models/EmployeeLifecycleMilestone.php
+NO   app/Models/EmployeeLifecyclePolicy.php
+NO   app/Models/EmployeeLifecycleStage.php
+NO   app/Models/EmployeeLoan.php
+NO   app/Models/EmployeeLoanTransaction.php
+NO   app/Models/EmployeeOffboarding.php
+NO   app/Models/EmployeePayrollGroupAssignment.php
+NO   app/Models/Employment.php
+NO   app/Models/EmploymentDocument.php
+NO   app/Models/EmploymentType.php
+NO   app/Models/EvaluationRequest.php
+NO   app/Models/EvaluationRequestEvaluator.php
+NO   app/Models/EvaluationTemplate.php
+NO   app/Models/EvaluationTemplateCategory.php
+NO   app/Models/GovernmentRequirement.php
+YES  app/Models/Holiday.php
+YES  app/Models/HolidayCompany.php
+NO   app/Models/HolidayDates.php
+NO   app/Models/HolidayLocation.php
+NO   app/Models/HolidayPayRule.php
+NO   app/Models/HolidayType.php
+NO   app/Models/Inquiry.php
+NO   app/Models/LateAdjustment.php
+NO   app/Models/LeaveCreditTransaction.php
+NO   app/Models/LeavePolicy.php
+NO   app/Models/LeaveRequest.php
+NO   app/Models/LeaveRequestDate.php
+NO   app/Models/LeaveType.php
+NO   app/Models/LifecycleEvaluationDocument.php
+NO   app/Models/LoanType.php
+NO   app/Models/Location.php
+NO   app/Models/ObaEmployee.php
+NO   app/Models/ObaImage.php
+NO   app/Models/ObaRequest.php
+NO   app/Models/OvertimeRequest.php
+NO   app/Models/Payroll.php
+NO   app/Models/PayrollContribution.php
+NO   app/Models/PayrollGroup.php
+NO   app/Models/PayrollHolidayPay.php
+YES  app/Models/PayrollPeriod.php
+NO   app/Models/PayrollPeriodActivity.php
+NO   app/Models/Plan.php
+NO   app/Models/Position.php
+NO   app/Models/Privilege.php
+NO   app/Models/RequestDemo.php
+NO   app/Models/RestDaySwitchRequest.php
+NO   app/Models/Role.php
+NO   app/Models/SalaryAdjustment.php
+NO   app/Models/SalaryAdjustmentAllowance.php
+NO   app/Models/SalarySetup.php
+NO   app/Models/SalaryType.php
+NO   app/Models/ScheduleType.php
+NO   app/Models/SuperAdmin.php
+YES  app/Models/ThirteenthMonthCalculation.php
+NO   app/Models/ThirteenthMonthCalculationItem.php
+NO   app/Models/TimeLog.php
+NO   app/Models/TimeLogCorrectionRequest.php
+NO   app/Models/TripTicket.php
+NO   app/Models/UndertimeRequest.php
+NO   app/Models/User.php
+NO   app/Models/Vehicle.php
+NO   app/Models/WageOrder.php
+NO   app/Models/WageOrderRate.php
+NO   app/Models/WfhImage.php
+NO   app/Models/WfhTracker.php
+NO   app/Models/WorkFromHome.php
+NO   app/Models/WorkSchedule.php
+NO   app/Models/WorkScheduleDay.php
+NO   app/Models/WorkScheduleRevision.php
+NO   app/Models/WorkScheduleRevisionDay.php
+
+======== 11. CONTROLLERS: ilang beses ginamit ang company_id ========
+   0  app/Http/Controllers/Api/Admin/AccountController.php
+   6  app/Http/Controllers/Api/Admin/ApprovalWorkflowController.php
+   2  app/Http/Controllers/Api/Admin/AttendanceReportController.php
+   4  app/Http/Controllers/Api/Admin/CompanyCalendarEventController.php
+   0  app/Http/Controllers/Api/Admin/CompanyController.php
+   2  app/Http/Controllers/Api/Admin/ContributionChangeLogController.php
+   9  app/Http/Controllers/Api/Admin/ContributionDeductionSettingController.php
+   0  app/Http/Controllers/Api/Admin/ContributionRateBracketController.php
+   0  app/Http/Controllers/Api/Admin/ContributionRateScheduleController.php
+   0  app/Http/Controllers/Api/Admin/ContributionReportController.php
+   0  app/Http/Controllers/Api/Admin/ContributionTypeController.php
+   0  app/Http/Controllers/Api/Admin/DashboardController.php
+   3  app/Http/Controllers/Api/Admin/DashboardPayrollController.php
+   1  app/Http/Controllers/Api/Admin/DepartmentApproverController.php
+  19  app/Http/Controllers/Api/Admin/DepartmentController.php
+   0  app/Http/Controllers/Api/Admin/DriverController.php
+  10  app/Http/Controllers/Api/Admin/EmployeeController.php
+   0  app/Http/Controllers/Api/Admin/EmployeeLoanController.php
+   0  app/Http/Controllers/Api/Admin/EmployeeLoanTransactionController.php
+   4  app/Http/Controllers/Api/Admin/EmployeePayrollController.php
+   0  app/Http/Controllers/Api/Admin/EmployeeSalaryRateController.php
+   3  app/Http/Controllers/Api/Admin/EmployeeTransferController.php
+   0  app/Http/Controllers/Api/Admin/EmploymentController.php
+   0  app/Http/Controllers/Api/Admin/EmploymentDocumentsController.php
+   0  app/Http/Controllers/Api/Admin/EmploymentTypeController.php
+   4  app/Http/Controllers/Api/Admin/EvaluationRequestController.php
+   0  app/Http/Controllers/Api/Admin/EvaluationTemplateCategoryController.php
+   0  app/Http/Controllers/Api/Admin/EvaluationTemplateController.php
+   0  app/Http/Controllers/Api/Admin/GenerateQrCodeController.php
+   0  app/Http/Controllers/Api/Admin/GlobalSearchController.php
+   4  app/Http/Controllers/Api/Admin/HolidayCoverageController.php
+   4  app/Http/Controllers/Api/Admin/HolidayPayController.php
+   0  app/Http/Controllers/Api/Admin/HolidayPayRuleController.php
+   8  app/Http/Controllers/Api/Admin/IndividualPayrollController.php
+   0  app/Http/Controllers/Api/Admin/LateAdjustmentController.php
+   0  app/Http/Controllers/Api/Admin/LeaveApprovalController.php
+   0  app/Http/Controllers/Api/Admin/LeaveCreditTransactionController.php
+   0  app/Http/Controllers/Api/Admin/LeavePoliciesController.php
+   0  app/Http/Controllers/Api/Admin/LeaveTypesController.php
+   0  app/Http/Controllers/Api/Admin/LifecycleConfigurationController.php
+   0  app/Http/Controllers/Api/Admin/LifecycleEvaluationDocumentController.php
+   0  app/Http/Controllers/Api/Admin/LifecycleWorkflowController.php
+   0  app/Http/Controllers/Api/Admin/LoanTypesController.php
+   3  app/Http/Controllers/Api/Admin/LocationController.php
+   0  app/Http/Controllers/Api/Admin/ManualTimeEntryController.php
+   0  app/Http/Controllers/Api/Admin/NotificationController.php
+   0  app/Http/Controllers/Api/Admin/ObaRequestcontroller.php
+   0  app/Http/Controllers/Api/Admin/OvertimeController.php
+   7  app/Http/Controllers/Api/Admin/ParollHistoryController.php
+   3  app/Http/Controllers/Api/Admin/PayrollGenerationController.php
+   0  app/Http/Controllers/Api/Admin/PayrollGroupController.php
+   7  app/Http/Controllers/Api/Admin/PayrollPeriodController.php
+   3  app/Http/Controllers/Api/Admin/PayrollReadinessController.php
+   0  app/Http/Controllers/Api/Admin/PayrollReportController.php
+  10  app/Http/Controllers/Api/Admin/PayrollThirteenthMonthController.php
+   3  app/Http/Controllers/Api/Admin/PayslipController.php
+   0  app/Http/Controllers/Api/Admin/PendingRequestController.php
+   5  app/Http/Controllers/Api/Admin/PositionController.php
+   0  app/Http/Controllers/Api/Admin/QrCodeGenerationController.php
+   0  app/Http/Controllers/Api/Admin/RegionalRateController.php
+   1  app/Http/Controllers/Api/Admin/ReportSummaryController.php
+   0  app/Http/Controllers/Api/Admin/RestDaySwitchRequestController.php
+   0  app/Http/Controllers/Api/Admin/RoleController.php
+   0  app/Http/Controllers/Api/Admin/SalaryAdjustmentController.php
+   0  app/Http/Controllers/Api/Admin/SalaryTypeController.php
+   0  app/Http/Controllers/Api/Admin/ScheduleController.php
+   0  app/Http/Controllers/Api/Admin/ScheduleTypeController.php
+   0  app/Http/Controllers/Api/Admin/SupervisorApprovalController.php
+   0  app/Http/Controllers/Api/Admin/SystemSettingController.php
+   0  app/Http/Controllers/Api/Admin/SystemUserController.php
+   4  app/Http/Controllers/Api/Admin/ThirteenthMonthReportController.php
+   0  app/Http/Controllers/Api/Admin/TimeLogController.php
+   0  app/Http/Controllers/Api/Admin/TimeLogCorrectionRequestController.php
+   0  app/Http/Controllers/Api/Admin/TimeLogImportController.php
+   0  app/Http/Controllers/Api/Admin/TripTicketController.php
+   0  app/Http/Controllers/Api/Admin/UndertimeController.php
+   0  app/Http/Controllers/Api/Admin/UpcomingEventController.php
+   0  app/Http/Controllers/Api/Admin/VehicleController.php
+   0  app/Http/Controllers/Api/Admin/WageAdjustmentController.php
+   0  app/Http/Controllers/Api/Admin/WageComplianceController.php
+   0  app/Http/Controllers/Api/Admin/WageOrderController.php
+   0  app/Http/Controllers/Api/Admin/WageOrderEmployeeController.php
+   0  app/Http/Controllers/Api/Admin/WfhDocumentController.php
+   0  app/Http/Controllers/Api/Admin/WfhRequestController.php
+   0  app/Http/Controllers/Api/Admin/WithholdingTaxController.php
+   0  app/Http/Controllers/Api/Admin/WithholdingTaxReportController.php
+  16  app/Http/Controllers/Api/Admin/WorkCalendarController.php
+   0  app/Http/Controllers/Api/Auth/AuthController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeAttendanceController.php
+   3  app/Http/Controllers/Api/Employee/EmployeeCalendarController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeEvaluationController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeLeaveCreditController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeLeaveTypesController.php
+   0  app/Http/Controllers/Api/Employee/EmployeePayslipController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeProfileController.php
+   0  app/Http/Controllers/Api/Employee/EmployeeWfhRequestController.php
+   0  app/Http/Controllers/Api/Employee/LeaveRequestController.php
+   2  app/Http/Controllers/Api/Employee/LoanController.php
+   0  app/Http/Controllers/Api/Employee/ObaDepartmentHeadController.php
+   4  app/Http/Controllers/Api/Employee/ObaRequestcontroller.php
+   0  app/Http/Controllers/Api/Employee/OvertimeRequestController.php
+   0  app/Http/Controllers/Api/Employee/TimeLogController.php
+   0  app/Http/Controllers/Api/Employee/TimeLogCorrectionRequestController.php
+   0  app/Http/Controllers/Api/Employee/UndertimeRequestController.php
+   0  app/Http/Controllers/Api/frontend/InquiryController.php
+   0  app/Http/Controllers/Api/frontend/PlanController.php
+   0  app/Http/Controllers/Api/frontend/RequestDemoController.php
+   0  app/Http/Controllers/Api/SuperAdmin/InquiryController.php
+   0  app/Http/Controllers/Api/SuperAdmin/PlanController.php
+   0  app/Http/Controllers/Api/SuperAdmin/RequestDemoController.php
+   0  app/Http/Controllers/Api/SuperAdmin/SuperAdminAuthController.php
+   0  app/Http/Controllers/Controller.php
+
+======== 12. PAANO KINUKUHA ANG COMPANY NG NAKA-LOGIN ========
+app/Http/Controllers/Api/Admin/ApprovalWorkflowController.php:99:                        'company_id' => $department->company_id,
+app/Http/Controllers/Api/Admin/ApprovalWorkflowController.php:166:            'company_id' => (int) $department->company_id,
+app/Http/Controllers/Api/Admin/ApprovalWorkflowController.php:177:        if ((int) $company !== (int) $department->company_id) {
+app/Http/Controllers/Api/Admin/CompanyCalendarEventController.php:21:        abort_unless($event->company_id === Company::firstOrFail()->id, 404);
+app/Http/Controllers/Api/Admin/CompanyCalendarEventController.php:40:            $event->company_id = $company->id;
+app/Http/Controllers/Api/Admin/CompanyCalendarEventController.php:50:        abort_unless($event->company_id === Company::firstOrFail()->id, 404);
+app/Http/Controllers/Api/Admin/ContributionDeductionSettingController.php:22:            'company_id' => $setting->company_id,
+app/Http/Controllers/Api/Admin/ContributionDeductionSettingController.php:134:            'company_id' => $setting->company_id,
+app/Http/Controllers/Api/Admin/ContributionDeductionSettingController.php:191:            'company_id' => $fresh->company_id,
+app/Http/Controllers/Api/Admin/ContributionDeductionSettingController.php:212:        $companyId = $contributionDeductionSetting->company_id;
+app/Http/Controllers/Api/Admin/DashboardPayrollController.php:138:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/DashboardPayrollController.php:139:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/DepartmentApproverController.php:90:        abort_unless(Company::query()->whereKey($department->company_id)->exists(), 404);
+app/Http/Controllers/Api/Admin/DepartmentController.php:127:            : $department->company_id;
+app/Http/Controllers/Api/Admin/DepartmentController.php:160:        if ($companyId !== $department->company_id) {
+app/Http/Controllers/Api/Admin/EmployeePayrollController.php:24:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/EmployeePayrollController.php:25:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/EmployeeTransferController.php:493:            !$from->company_id ||
+app/Http/Controllers/Api/Admin/EmployeeTransferController.php:494:            !$to->company_id ||
+app/Http/Controllers/Api/Admin/EmployeeTransferController.php:495:            (int) $from->company_id !== (int) $to->company_id
+app/Http/Controllers/Api/Admin/EvaluationRequestController.php:133:                'company_id' => $d->company_id ? (int) $d->company_id : null,
+app/Http/Controllers/Api/Admin/HolidayCoverageController.php:32:        return $request->user()->company_id
+app/Http/Controllers/Api/Admin/HolidayCoverageController.php:33:            ? Company::query()->findOrFail($request->user()->company_id)
+app/Http/Controllers/Api/Admin/HolidayCoverageController.php:39:        abort_unless($holiday->company_id === $company->id && $holiday->status, 404);
+app/Http/Controllers/Api/Admin/HolidayPayController.php:28:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/HolidayPayController.php:29:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/IndividualPayrollController.php:35:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/IndividualPayrollController.php:36:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/IndividualPayrollController.php:45:            (int) $payrollPeriod->company_id === $this->companyId($request),
+app/Http/Controllers/Api/Admin/IndividualPayrollController.php:337:            ->where('payroll_periods.company_id', $period->company_id)
+app/Http/Controllers/Api/Admin/ParollHistoryController.php:96:        abort_unless((int) $payrollPeriod->company_id === $this->companyId($request), 404, 'Payroll period not found.');
+app/Http/Controllers/Api/Admin/ParollHistoryController.php:303:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/ParollHistoryController.php:304:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/PayrollGenerationController.php:25:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/PayrollGenerationController.php:26:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/PayrollGenerationController.php:35:            (int) $payrollPeriod->company_id === $this->companyId($request),
+app/Http/Controllers/Api/Admin/PayrollPeriodController.php:27:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/PayrollPeriodController.php:28:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/PayrollPeriodController.php:38:            (int) $payrollPeriod->company_id === $this->companyId($request),
+app/Http/Controllers/Api/Admin/PayrollPeriodController.php:74:            'company_id' => $period->company_id,
+app/Http/Controllers/Api/Admin/PayrollPeriodController.php:185:            $this->rules((int) $payrollPeriod->company_id, $payrollPeriod->id),
+app/Http/Controllers/Api/Admin/PayrollReadinessController.php:38:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/PayrollReadinessController.php:39:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/PayslipController.php:21:        if ($request->user()->company_id) {
+app/Http/Controllers/Api/Admin/PayslipController.php:22:            return (int) $request->user()->company_id;
+app/Http/Controllers/Api/Admin/WorkCalendarController.php:176:        abort_unless($holiday->company_id === Company::firstOrFail()->id, 404);
+app/Http/Controllers/Api/Admin/WorkCalendarController.php:200:            $holiday->company_id = $company->id;
+app/Http/Controllers/Api/Admin/WorkCalendarController.php:216:        abort_unless($holiday->company_id === Company::firstOrFail()->id, 404);
+app/Http/Controllers/Api/Employee/EmployeeCalendarController.php:29:        $companyId = $employee->department?->company_id;
+app/Http/Controllers/Api/Employee/LoanController.php:204:        $companyId = $employee->department?->company_id;
+app/Http/Controllers/Api/Employee/ObaRequestcontroller.php:203:        $companyId = $employee->department?->company_id;
+app/Http/Controllers/Api/Employee/ObaRequestcontroller.php:235:        $companyId = $employee->department?->company_id;
+app/Http/Requests/Admin/UpdateEmployeeRequest.php:97:                $companyId = (int) $this->input('employment.company_id', $department?->company_id);
+app/Http/Requests/Admin/UpdateEmployeeRequest.php:109:                    && ! ($department && $department->status && (int) $department->company_id === $companyId)) {
+app/Models/ThirteenthMonthCalculation.php:57:            'company_id' => $this->company_id,
+app/Services/AttendanceReportService.php:42:                && (!($filters['company_id'] ?? null) || ($employment?->department?->company_id ?? $e->department?->company_id) == $filters['company_id'])
+app/Services/AttendanceReportService.php:85:                    $companyId = $employment?->department?->company_id ?? $employee->department?->company_id;
+app/Services/AttendanceReportService.php:86:                    if ($h->company_id != $companyId) return false;
+app/Services/PayrollGenerationService.php:126:            ->where('company_id', $period->company_id)
+app/Services/PayrollGenerationService.php:154:            (int) $period->company_id,
+app/Services/PayslipService.php:48:        $company = Company::query()->find($period->company_id);
+
+======== 13. ROUTE FILES ========
+routes/api.php
+routes/api/admin.php
+routes/api/admin/carl/newAdminRoute.php
+routes/api/admin/charles/newAdminRoute.php
+routes/api/auth.php
+routes/api/employee.php
+routes/api/employee/carl/newEmployeeRoute.php
+routes/api/employee/charles/newEmployeeRoute.php
+routes/api/frontend.php
+routes/api/superAdmin.php
+routes/api/super-admin/carl/superAdminApi.php
+routes/console.php
+routes/web.php
+
+== END ==
