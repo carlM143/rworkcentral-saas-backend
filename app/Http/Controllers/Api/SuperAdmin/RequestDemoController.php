@@ -19,7 +19,7 @@ class RequestDemoController extends Controller
      * ?search=  name, company name, email or phone
      * ?status=  0 (new) | 1 (done)
      * ?method=  virtual | face_to_face
-     * ?per_page= 1-100 (default 15)
+     * ?per_page= 1-100 (default 10)
      */
     public function index(Request $request): JsonResponse
     {
@@ -42,7 +42,7 @@ class RequestDemoController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->boolean('status')))
             ->when($request->filled('method'), fn ($q) => $q->where('method', $request->input('method')))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($request->integer('per_page', 10));
 
         return response()->json([
             'success' => true,
