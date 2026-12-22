@@ -32,8 +32,9 @@ class TenantProvisioner
 
     /**
      * @param  array{company_name: string, admin_name: string, admin_email: string, mobile?: ?string, plan_id: int}  $data
+     * @param  ?string  $passwordHash  website signup: the admin already chose a password (hashed), so no invite is sent
      */
-    public function provision(array $data, ?SuperAdmin $by = null): Tenant
+    public function provision(array $data, ?SuperAdmin $by = null, ?string $passwordHash = null): Tenant
     {
         $email = TenantUserEmail::normalize($data['admin_email']);
 
@@ -67,12 +68,12 @@ class TenantProvisioner
                 ]);
             });
 
-            $this->inTenant($tenant, function () use ($data, $email) {
+            $this->inTenant($tenant, function () use ($data, $email, $passwordHash) {
                 User::create([
                     'role_id' => Role::where('name', 'Administrator')->firstOrFail()->id,
                     'name' => $data['admin_name'],
                     'email' => $email,
-                    'password' => Str::random(40),
+                    'password' => $passwordHash ?? Str::random(40),
                 ]);
             });
         } catch (Throwable $e) {
@@ -96,6 +97,13 @@ class TenantProvisioner
             }
 
             throw new RuntimeException('Could not create the tenant database: '.$e->getMessage(), 0, $e);
+        }
+
+        // Website signup: the admin signs in with the password they chose.
+        if ($passwordHash !== null) {
+            $this->inviteSent = false;
+
+            return $tenant;
         }
 
         // The tenant exists and works at this point: a mail problem must not undo or fail it.
@@ -158,7 +166,7 @@ class TenantProvisioner
         });
     }
 
-    private function assertEmailFree(string $email): void
+    public function assertEmailFree(string $email): void
     {
         $taken = TenantUserEmail::tenantIdFor($email) !== null
             || SuperAdmin::whereRaw('lower(trim(email)) = ?', [$email])->exists();
