@@ -9,6 +9,7 @@
 |   Route::get('/tenants', ...)  →  GET /api/super-admin/tenants
 */
 
+use App\Http\Controllers\Api\SuperAdmin\DemoServiceAreaController;
 use App\Http\Controllers\Api\SuperAdmin\PlanController;
 use App\Http\Controllers\Api\SuperAdmin\RequestDemoController;
 use App\Http\Controllers\Api\SuperAdmin\SuperAdminAuthController;
@@ -38,6 +39,9 @@ Route::middleware(['auth:sanctum', 'super-admin'])->group(function () {
 
     // Demo requests from the website: list, view, update (e.g. mark done), delete
     Route::apiResource('request-demos', RequestDemoController::class)->except('store');
+    // Settings › Demo service areas (face-to-face demos)
+    Route::get('demo-areas', [DemoServiceAreaController::class, 'index']);
+    Route::put('demo-areas', [DemoServiceAreaController::class, 'update']);
 
     // Plans: list (shown + hidden), add, view, edit, delete
     Route::apiResource('plans', PlanController::class);

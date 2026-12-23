@@ -14,6 +14,15 @@ class RequestDemo extends Model
 
     public const METHODS = ['virtual', 'face_to_face'];
 
+    /** How they would like to pay (optional on the form). */
+    public const PAYMENT_TYPES = ['subscription', 'one_time', 'not_sure'];
+
+    /** Estimated number of employees (same buckets as the website form). */
+    public const COMPANY_SIZES = ['1-10', '11-25', '26-50', '51-100', '101-300', '300+'];
+
+    // Face-to-face visit areas live in demo_service_areas (Super Admin › Settings).
+    // visit_area saves the area's code, or "other" = outside the areas we cover.
+
     protected $table = 'request_demo';
 
     protected $fillable = [
@@ -21,12 +30,15 @@ class RequestDemo extends Model
         'company_email',
         'company_phone',
         'company_name',
+        'company_size',
         'address',
         'preferred_date',
         'preferred_time',
         'current_system',
         'message',
         'method',
+        'payment_type',
+        'visit_area',
         'status',
     ];
 
